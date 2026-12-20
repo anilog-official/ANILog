@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniLog | My Profile</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #18181f;
+    padding: 30px 20px;
+    border-right: 1px solid #30303a;
+    z-index: 5;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    margin-bottom: 50px;
+}
+
+.logo span {
+    color: #a78bfa;
+}
+
+.menu {
+    display: block;
+    padding: 14px;
+    margin-bottom: 10px;
+    color: #aaa;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.menu:hover {
+    background: #252530;
+    color: white;
+}
+
+.menu.active {
+    background: #30264a;
+    color: white;
+}
+
+.main {
+    margin-left: 220px;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 40px 20px;
+}
+
+.username {
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.subtitle {
+    color: #999;
+}
+
+.profile {
+    margin-bottom: 65px;
+}
+
+.section {
+    margin-bottom: 75px;
+    position: relative;
+}
+
+.section h2 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.section-description {
+    color: #aaa;
+    margin-bottom: 22px;
+}
+
+/* 共通カード */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 20px;
+    margin-top: 22px;
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    padding: 11px;
+    border-radius: 14px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-7px);
+}
+
+.card img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    border-radius: 9px;
+    display: block;
+}
+
+.card p {
+    font-weight: bold;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 13px 0 8px;
+}
+
+.card .number {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.delete {
+    width: 100%;
+    padding: 9px;
+    margin-top: 3px;
+    background: #292932;
+    border: 1px solid #444;
+    color: #bbb;
+}
+
+.delete:hover {
+    background: #632c39;
+}
+
+/* 殿堂 */
+
+.tier-hall {
+    padding: 30px;
+    border: 1px solid #94712e;
+    border-radius: 18px;
+    background:
+        radial-gradient(ellipse at top, #49371b 0%, #211b15 45%, #151419 100%);
+    box-shadow:
+        0 0 25px #d5a64222,
+        inset 0 0 30px #d5a6420b;
+}
+
+.tier-hall h2 {
+    color: #f5d47b;
+    font-size: 30px;
+    letter-spacing: 4px;
+    text-shadow: 0 0 15px #d9a83c66;
+}
+
+.tier-hall .section-description {
+    color: #c8b78c;
+}
+
+.tier-hall .card {
+    max-width: 280px;
+    background: linear-gradient(145deg, #3c2d17, #17151a);
+    border: 1px solid #d5ad55;
+    box-shadow:
+        0 0 20px #d5ad5533,
+        inset 0 0 18px #d5ad5510;
+    padding: 14px;
+}
+
+.tier-hall .card img {
+    height: 340px;
+    border: 1px solid #c8a34d;
+}
+
+.tier-hall .card p {
+    color: #ffe6a1;
+    font-size: 17px;
+}
+
+.tier-hall .number {
+    color: #f5d47b;
+    text-align: center;
+    padding: 9px 0;
+    border-top: 1px solid #94712e;
+    border-bottom: 1px solid #94712e;
+}
+
+.tier-hall .delete {
+    background: #44351d;
+    border-color: #94712e;
+    color: #e8d19b;
+}
+
+/* 四皇 */
+
+.tier-four {
+    padding: 28px;
+    border: 1px solid #843d3d;
+    border-radius: 18px;
+    background:
+        radial-gradient(ellipse at top right, #4b2028 0%, #21151b 48%, #151419 100%);
+    box-shadow:
+        0 0 25px #a33b4a22,
+        inset 0 0 30px #b83d4b0b;
+}
+
+.tier-four h2 {
+    color: #ffb0a5;
+    font-size: 28px;
+    letter-spacing: 3px;
+    text-shadow: 0 0 15px #d34b5b55;
+}
+
+.tier-four .section-description {
+    color: #c99b9b;
+}
+
+.tier-four .card {
+    background: linear-gradient(145deg, #382029, #19151c);
+    border: 1px solid #82404a;
+    box-shadow: 0 5px 18px #a52e3b22;
+}
+
+.tier-four .card img {
+    border: 1px solid #9b5159;
+}
+
+.tier-four .card p {
+    color: #f3d0ca;
+}
+
+.tier-four .number {
+    color: #ffaaa0;
+    letter-spacing: 1px;
+}
+
+.tier-four .delete {
+    background: #382027;
+    border-color: #82404a;
+}
+
+/* 王下七武海 */
+
+.tier-seven {
+    padding: 28px;
+    border: 1px solid #66519a;
+    border-radius: 18px;
+    background:
+        radial-gradient(ellipse at top right, #30234e 0%, #1d172a 48%, #151419 100%);
+    box-shadow:
+        0 0 25px #8765d522,
+        inset 0 0 30px #8765d50b;
+}
+
+.tier-seven h2 {
+    color: #d2baff;
+    font-size: 28px;
+    letter-spacing: 3px;
+    text-shadow: 0 0 15px #a78bfa66;
+}
+
+.tier-seven .section-description {
+    color: #b5a5d4;
+}
+
+.tier-seven .card {
+    background: linear-gradient(145deg, #302541, #191620);
+    border: 1px solid #7560a7;
+    box-shadow: 0 5px 18px #8865d522;
+}
+
+.tier-seven .card img {
+    border: 1px solid #8d77bb;
+}
+
+.tier-seven .card p {
+    color: #e1d4ff;
+}
+
+.tier-seven .number {
+    color: #c7adff;
+    letter-spacing: 1px;
+}
+
+.tier-seven .delete {
+    background: #302541;
+    border-color: #7560a7;
+}
+
+/* 登録ボタン */
+
+button {
+    background: #8b6cf6;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #a18afa;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.add {
+    margin: 15px 0 0;
+    padding: 11px 18px;
+}
+
+.tier-hall .add {
+    background: linear-gradient(135deg, #b88b35, #76521c);
+    border: 1px solid #e3c16b;
+    color: #fff2c5;
+}
+
+.tier-four .add {
+    background: linear-gradient(135deg, #a13d4b, #59212c);
+    border: 1px solid #b65b67;
+}
+
+.tier-seven .add {
+    background: linear-gradient(135deg, #7756b7, #41306c);
+    border: 1px solid #9b80d1;
+}
+
+.empty {
+    color: #aaa;
+    padding: 30px 10px;
+    border: 1px dashed #666;
+    border-radius: 10px;
+    text-align: center;
+    width: 100%;
+}
+
+/* 履修済み作品数 */
+
+.stats-box {
+    margin: 25px 0 55px;
+    padding: 22px 25px;
+    max-width: 360px;
+    background: linear-gradient(135deg, #29213f, #1b1b24);
+    border: 1px solid #66519a;
+    border-radius: 14px;
+    box-shadow: 0 0 20px #8765d522;
+}
+
+.stats-label {
+    color: #b5a5d4;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.stats-value {
+    color: #d2baff;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+/* 視聴状況 */
+
+.records-section {
+    margin-top: 75px;
+    margin-bottom: 50px;
+}
+
+.records-section h2 {
+    font-size: 27px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #393943;
+    padding-bottom: 15px;
+}
+
+.record-group {
+    margin-bottom: 35px;
+    padding: 22px;
+    background: #1b1b24;
+    border: 1px solid #393943;
+    border-radius: 14px;
+}
+
+.record-group h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #c7b4ff;
+    font-size: 19px;
+}
+
+.record-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 15px;
+}
+
+.record-card {
+    background: #252530;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.record-card:hover {
+    transform: translateY(-5px);
+    background: #302b40;
+}
+
+.record-card img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+.record-card p {
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.record-empty {
+    color: #777;
+    padding: 15px 0;
+}
+
+/* 検索画面 */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000b;
+    z-index: 10;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modal-box {
+    background: #1b1b24;
+    padding: 25px;
+    border: 1px solid #45404f;
+    border-radius: 15px;
+    width: 100%;
+    max-width: 650px;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    background: #101014;
+    border: 1px solid #444;
+    border-radius: 7px;
+    color: white;
+    margin: 15px 0;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+}
+
+.result {
+    background: #292934;
+    padding: 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.result:hover {
+    background: #3a3150;
+    transform: translateY(-3px);
+}
+
+.result img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.result p {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.close {
+    background: #444;
+    float: right;
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 160px;
+        padding: 20px 10px;
+    }
+
+    .main {
+        margin-left: 160px;
+    }
+
+    main {
+        padding: 25px 12px;
+    }
+
+    .tier-hall,
+    .tier-four,
+    .tier-seven {
+        padding: 16px;
+    }
+
+    .cards {
+        grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+        gap: 12px;
+    }
+
+    .card img {
+        height: 170px;
+    }
+
+    .tier-hall .card img {
+        height: 230px;
+    }
+
+    .record-group {
+        padding: 15px;
+    }
+
+    .record-cards {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">Ani<span>Log</span></div>
+
+<a href="index.html" class="menu">ホーム</a>
+<a href="profile.html" class="menu active">マイページ</a>
+<a href="search.html" class="menu">アニメ検索</a>
+<a href="ranking.html" class="menu">ランキング</a>
+<a href="friends.html" class="menu">友達</a>
+<a href="tier.html" class="menu">Tier表作成</a>
+
+<button class="menu" onclick="logout()" style="
+    width:100%;
+    text-align:left;
+    background:transparent;
+    border:none;
+    font-size:16px;
+    cursor:pointer;
+">ログアウト</button>
+
+</div>
+
+<div class="main">
+<main>
+
+<div class="profile">
+    <div class="username" id="profileUsername">読み込み中...</div>
+
+<p class="subtitle">自分だけのアニメコレクション</p>
+
+<div id="profileBio" style="margin-top:15px; color:#bbb;">
+    自己紹介を読み込み中...
+</div>
+
+<textarea
+    id="bioInput"
+    maxlength="200"
+    placeholder="自己紹介を入力してください（200文字以内）"
+    style="width:100%; max-width:500px; height:90px; margin-top:15px; padding:12px; background:#1b1b24; border:1px solid #444; border-radius:8px; color:white;"
+></textarea>
+
+<br><br>
+
+<button onclick="saveBio()">自己紹介を保存</button>
+
+<div style="margin-top:25px;">
+    <h3>プロフィール画像</h3>
+
+    <img id="avatarPreview"
+         src=""
+         style="width:110px;height:110px;object-fit:cover;border-radius:50%;display:none;">
+
+    <br><br>
+
+    <input type="file" id="avatarInput" accept="image/*">
+
+    <br>
+
+    <button onclick="saveAvatar()">画像を保存</button>
+</div>
+
+</div>
+
+<!-- 履修済み作品数 -->
+
+<div class="stats-box">
+    <div class="stats-label">📚 履修済み作品数</div>
+    <div class="stats-value" id="completedCount">0作品</div>
+</div>
+
+<section class="section tier-hall">
+    <h2>👑 殿堂</h2>
+    <p class="section-description">人生で一番好きなアニメ・1作品</p>
+    <button class="add" onclick="openSearch('hall')">＋ 作品を登録</button>
+    <div class="cards" id="hall"></div>
+</section>
+
+<section class="section tier-four">
+    <h2>⚔ 四皇</h2>
+    <p class="section-description">特に好きなアニメ・4作品（順位なし）</p>
+    <button class="add" onclick="openSearch('four')">＋ 作品を登録</button>
+    <div class="cards" id="four"></div>
+</section>
+
+<section class="section tier-seven">
+    <h2>♛ 王下七武海</h2>
+    <p class="section-description">好きなアニメ・7作品（順位なし）</p>
+    <button class="add" onclick="openSearch('seven')">＋ 作品を登録</button>
+    <div class="cards" id="seven"></div>
+</section>
+
+<!-- 視聴状況 -->
+
+<section class="records-section">
+
+<h2>📚 視聴状況</h2>
+
+<div class="record-group">
+    <h3>🔖 気になるリスト</h3>
+    <div class="record-cards" id="profileInterested"></div>
+</div>
+
+<div class="record-group">
+    <h3>🏆 履修済み</h3>
+    <div class="record-cards" id="profileCompleted"></div>
+</div>
+
+<div class="record-group">
+    <h3>📅 履修予定</h3>
+    <div class="record-cards" id="profilePlanned"></div>
+</div>
+
+<div class="record-group">
+    <h3>⏸ 途中切り</h3>
+    <div class="record-cards" id="profileDropped"></div>
+</div>
+
+</section>
+
+</main>
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-box">
+        <button class="close" onclick="closeSearch()">閉じる</button>
+
+    <h2>アニメを検索</h2>
+    <input id="searchInput" placeholder="作品名を入力してください">
+
+    <button onclick="searchAnime()">検索</button>
+
+    <p id="message" class="subtitle"></p>
+
+    <div class="results" id="results"></div>
+</div>
+
+</div>
+
+<script>
+
+const API = "https://graphql.anilist.co";
+
+let selectedSection = "";
+
+const SUPABASE_URL = "https://qbxplvthzkaubyljynrl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3T_Io16mrv62OuA1K_03nA_Am8d0sjS";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let favorites = {
+    hall: [],
+    four: [],
+    seven: []
+};
+
+async function loadUsername() {
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) {
+        location.href = "login.html";
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("username")
+        .eq("id", user.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    document.getElementById("profileUsername").textContent =
+        data?.username || "ユーザー";
+}
+
+async function loadBio() {
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("bio")
+        .eq("id", user.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    const bio = data?.bio || "";
+
+    document.getElementById("profileBio").textContent =
+        bio || "まだ自己紹介がありません。";
+
+    document.getElementById("bioInput").value = bio;
+}
+
+async function saveBio() {
+    const bio = document.getElementById("bioInput").value.trim();
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) {
+        alert("ログインしてください。");
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("profiles")
+        .update({ bio: bio })
+        .eq("id", user.id);
+
+    if (error) {
+        alert("保存に失敗しました：" + error.message);
+        return;
+    }
+
+    document.getElementById("profileBio").textContent =
+        bio || "まだ自己紹介がありません。";
+
+    alert("自己紹介を保存しました。");
+}
+
+async function loadFavorites() {
+    const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        alert("ログインしてください。");
+        location.href = "login.html";
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("favorite_tiers")
+        .select("*")
+        .eq("user_id", user.id);
+
+    if (error) {
+        alert("読み込みに失敗しました：" + error.message);
+        return;
+    }
+
+    favorites = {
+        hall: [],
+        four: [],
+        seven: []
+    };
+
+    data.forEach(item => {
+        if (favorites[item.tier]) {
+            favorites[item.tier].push({
+                id: item.anime_id,
+                title: item.title,
+                image: item.image
+            });
+        }
+    });
+
+    render();
+}async function changeFavoriteTier(animeId, currentSection, select) {
+    const newTier = select.value;
+
+    const limits = {
+        hall: 1,
+        four: 4,
+        seven: 7
+    };
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) {
+        alert("ログインしてください。");
+        return;
+    }
+
+    if (newTier === currentSection) {
+        alert("現在と同じ区分です。");
+        return;
+    }
+
+    const { data: allFavorites, error } = await supabaseClient
+        .from("favorite_tiers")
+        .select("*")
+        .eq("user_id", user.id);
+
+    if (error) {
+        alert("登録情報を取得できませんでした。");
+        return;
+    }
+
+    const count = allFavorites.filter(
+        item => item.tier === newTier
+    ).length;
+
+    if (count >= limits[newTier]) {
+        alert("変更先の区分は登録上限に達しています。");
+        return;
+    }
+
+    const { error: updateError } = await supabaseClient
+        .from("favorite_tiers")
+        .update({ tier: newTier })
+        .eq("user_id", user.id)
+        .eq("anime_id", animeId);
+
+    if (updateError) {
+        alert("変更に失敗しました：" + updateError.message);
+        return;
+    }
+
+    alert("登録区分を変更しました。");
+
+    await loadFavorites();
+}
+
+function render() {
+    const tierLabels = {
+        hall: "👑 HALL OF FAME",
+        four: "⚔ FOUR EMPERORS",
+        seven: "♛ SEVEN WARLORDS"
+    };
+
+    ["hall", "four", "seven"].forEach(section => {
+        const container = document.getElementById(section);
+        container.innerHTML = "";
+
+        if (favorites[section].length === 0) {
+            container.innerHTML =
+                '<div class="empty">まだ作品が登録されていません。</div>';
+        }
+
+        favorites[section].forEach(anime => {
+            const card = document.createElement("div");
+            card.className = "card";
+            card.style.cursor = "pointer";
+
+card.onclick = () => {
+    location.href = "detail.html?id=" + anime.id;
+};
+
+            const img = document.createElement("img");
+            img.src = anime.image;
+            img.alt = anime.title;
+
+            const title = document.createElement("p");
+            title.textContent = anime.title;
+
+            const label = document.createElement("span");
+            label.className = "number";
+            label.textContent = tierLabels[section];
+
+            const remove = document.createElement("button");
+            remove.className = "delete";
+            remove.textContent = "削除";
+            const tierSelect = document.createElement("select");
+
+tierSelect.innerHTML = `
+    <option value="hall">殿堂</option>
+    <option value="four">四皇</option>
+    <option value="seven">王下七武海</option>
+`;
+
+tierSelect.value = section;
+
+const changeButton = document.createElement("button");
+changeButton.textContent = "区分変更";
+
+changeButton.onclick = (event) => {
+    event.stopPropagation();
+    changeFavoriteTier(anime.id, section, tierSelect);
+};
+tierSelect.onclick = (event) => {
+    event.stopPropagation();
+};
+
+            remove.onclick = async (event) => {
+    event.stopPropagation();
+                if (!confirm(anime.title + "を削除しますか？")) return;
+
+                const { data: { user } } =
+                    await supabaseClient.auth.getUser();
+
+                const { error } = await supabaseClient
+                    .from("favorite_tiers")
+                    .delete()
+                    .eq("user_id", user.id)
+                    .eq("anime_id", anime.id);
+
+                if (error) {
+                    alert("削除に失敗しました：" + error.message);
+                    return;
+                }
+
+                favorites[section] = favorites[section].filter(
+                    item => item.id !== anime.id
+                );
+
+                render();
+            };
+
+            card.append(
+    img,
+    title,
+    label,
+    tierSelect,
+    changeButton,
+    remove
+);
+            container.appendChild(card);
+        });
+    });
+
+    document.querySelectorAll(".add").forEach(button => {
+        const section = button.getAttribute("onclick").match(/'([^']+)'/)[1];
+
+        const limits = {
+            hall: 1,
+            four: 4,
+            seven: 7
+        };
+
+        button.disabled = favorites[section].length >= limits[section];
+
+        button.textContent = button.disabled
+            ? "登録上限に達しています"
+            : "＋ 作品を登録";
+    });
+}
+
+function openSearch(section) {
+    selectedSection = section;
+    document.getElementById("modal").style.display = "flex";
+    document.getElementById("searchInput").value = "";
+    document.getElementById("results").innerHTML = "";
+    document.getElementById("message").textContent = "作品名を入力してください。";
+}
+
+function closeSearch() {
+    document.getElementById("modal").style.display = "none";
+}
+
+async function searchAnime() {
+    const keyword = document.getElementById("searchInput").value.trim();
+
+    if (!keyword) return;
+
+    document.getElementById("message").textContent = "検索中...";
+    document.getElementById("results").innerHTML = "";
+
+    const query = `
+        query ($search: String) {
+            Page(page: 1, perPage: 20) {
+                media(search: $search, type: ANIME, sort: SEARCH_MATCH) {
+                    id
+                    title {
+                        romaji
+                        native
+                    }
+                    coverImage {
+                        large
+                    }
+                }
+            }
+        }
+    `;
+
+    try {
+        const response = await fetch(API, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({
+                query: query,
+                variables: { search: keyword }
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.data) {
+            throw new Error("検索に失敗しました");
+        }
+
+        const results = data.data.Page.media;
+
+        document.getElementById("message").textContent =
+            results.length + "作品が見つかりました。";
+
+        results.forEach(anime => {
+            const item = document.createElement("div");
+            item.className = "result";
+
+            const img = document.createElement("img");
+            img.src = anime.coverImage.large;
+
+            const title = document.createElement("p");
+            title.textContent = anime.title.native || anime.title.romaji;
+
+            item.append(img, title);
+            item.onclick = () => addAnime(anime);
+
+            document.getElementById("results").appendChild(item);
+        });
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "検索できませんでした。インターネット接続を確認してください。";
+    }
+}
+
+async function addAnime(anime) {
+    const limits = {
+        hall: 1,
+        four: 4,
+        seven: 7
+    };
+
+    if (favorites[selectedSection].length >= limits[selectedSection]) {
+        alert("この区分は登録上限に達しています。");
+        return;
+    }
+
+    const all = [
+        ...favorites.hall,
+        ...favorites.four,
+        ...favorites.seven
+    ];
+
+    if (all.some(item => item.id === anime.id)) {
+        alert("この作品はすでに登録されています。");
+        return;
+    }
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) {
+        alert("ログインしてください。");
+        location.href = "login.html";
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("favorite_tiers")
+        .insert({
+            user_id: user.id,
+            tier: selectedSection,
+            anime_id: anime.id,
+            title: anime.title.native || anime.title.romaji,
+            image: anime.coverImage.large
+        });
+
+    if (error) {
+        alert("登録に失敗しました：" + error.message);
+        return;
+    }
+
+    favorites[selectedSection].push({
+        id: anime.id,
+        title: anime.title.native || anime.title.romaji,
+        image: anime.coverImage.large
+    });
+
+    render();
+    closeSearch();
+}
+
+/* 視聴状況の読み込み */
+
+async function loadProfileRecords() {
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    const { data, error } = await supabaseClient
+        .from("anime_records")
+        .select("*")
+        .eq("user_id", user.id);
+
+    if (error) {
+        console.error("視聴状況の読み込み失敗:", error);
+        return;
+    }
+
+    // 履修済み作品数を集計
+    const completedCount = data.filter(
+        anime => anime.status === "履修済み"
+    ).length;
+
+    document.getElementById("completedCount").textContent =
+        completedCount + "作品";
+
+    const groups = [
+        {
+            status: "気になるリスト",
+            id: "profileInterested"
+        },
+        {
+            status: "履修済み",
+            id: "profileCompleted"
+        },
+        {
+            status: "履修予定",
+            id: "profilePlanned"
+        },
+        {
+            status: "途中切り",
+            id: "profileDropped"
+        }
+    ];
+
+    groups.forEach(group => {
+
+        const container = document.getElementById(group.id);
+        container.innerHTML = "";
+
+        const records = data.filter(
+            anime => anime.status === group.status
+        );
+
+        if (records.length === 0) {
+            container.innerHTML =
+                '<div class="record-empty">まだ作品がありません。</div>';
+            return;
+        }
+
+        records.forEach(anime => {
+
+            const card = document.createElement("div");
+            card.className = "record-card";
+
+            const img = document.createElement("img");
+            img.src = anime.image;
+            img.alt = anime.title;
+
+            const title = document.createElement("p");
+            title.textContent = anime.title;
+
+            card.append(img, title);
+
+            card.onclick = () => {
+                location.href = "detail.html?id=" + anime.anime_id;
+            };
+
+            container.appendChild(card);
+        });
+    });
+}
+
+/* プロフィール画像 */
+
+async function loadAvatar() {
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("avatar_url")
+        .eq("id", user.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    if (data?.avatar_url) {
+        const preview = document.getElementById("avatarPreview");
+        preview.src = data.avatar_url;
+        preview.style.display = "block";
+    }
+}
+
+async function saveAvatar() {
+    const file = document.getElementById("avatarInput").files[0];
+
+    if (!file) {
+        alert("画像を選択してください。");
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        alert("画像ファイルを選択してください。");
+        return;
+    }
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    const filePath = user.id + "/" + Date.now() + "_" + file.name;
+
+    const { error: uploadError } = await supabaseClient
+        .storage
+        .from("avatars")
+        .upload(filePath, file);
+
+    if (uploadError) {
+        alert("画像の保存に失敗しました：" + uploadError.message);
+        return;
+    }
+
+    const { data } = supabaseClient
+        .storage
+        .from("avatars")
+        .getPublicUrl(filePath);
+
+    const imageUrl = data.publicUrl;
+
+    const { error } = await supabaseClient
+        .from("profiles")
+        .update({ avatar_url: imageUrl })
+        .eq("id", user.id);
+
+    if (error) {
+        alert("プロフィール画像の登録に失敗しました：" + error.message);
+        return;
+    }
+
+    const preview = document.getElementById("avatarPreview");
+    preview.src = imageUrl;
+    preview.style.display = "block";
+
+    alert("プロフィール画像を保存しました。");
+}
+
+/* 初期化 */
+
+async function initializeProfile() {
+    await loadUsername();
+    await loadBio();
+    await loadAvatar();
+    await loadFavorites();
+    await loadProfileRecords();
+}
+
+initializeProfile();
+
+/* ログアウト */
+
+async function logout() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("ログアウトに失敗しました。");
+        return;
+    }
+
+    location.href = "login.html";
+}
+
+</script>
+
+</body>
+</html>

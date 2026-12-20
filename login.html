@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniLog | ログイン</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    width: 90%;
+    max-width: 420px;
+    background: #1b1b24;
+    border: 1px solid #30303a;
+    border-radius: 15px;
+    padding: 35px;
+}
+
+.logo {
+    text-align: center;
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.logo span {
+    color: #a78bfa;
+}
+
+.subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 30px;
+}
+
+h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    background: #101014;
+    border: 1px solid #444;
+    border-radius: 8px;
+    color: white;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #8067e8;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+.message {
+    margin-top: 18px;
+    color: #b9a0ff;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">Ani<span>Log</span></div>
+    <p class="subtitle">あなたのアニメ記録を管理しよう</p>
+
+    <h2>ログイン・新規登録</h2>
+<input
+    type="text"
+    id="username"
+    placeholder="ユーザー名（友達に表示される名前）"
+>
+    <input
+        type="email"
+        id="email"
+        placeholder="メールアドレス"
+    >
+
+    <input
+        type="password"
+        id="password"
+        placeholder="パスワード（6文字以上）"
+    >
+
+    <button onclick="signUp()">新規登録</button>
+
+    <button onclick="signIn()">ログイン</button>
+
+    <p class="message" id="message"></p>
+
+</div>
+
+<script>
+
+// Supabaseの接続情報
+const SUPABASE_URL = "https://qbxplvthzkaubyljynrl.supabase.co";
+
+// 自分のPublishable keyを貼り付ける
+const SUPABASE_KEY = "sb_publishable_3T_Io16mrv62OuA1K_03nA_Am8d0sjS";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// 新規登録
+async function signUp() {
+
+    const username = document.getElementById("username").value.trim();
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+
+const message = document.getElementById("message");
+
+if (!username) {
+    message.textContent = "ユーザー名を入力してください。";
+    return;
+}
+
+    if (!email || !password) {
+        message.textContent = "メールアドレスとパスワードを入力してください。";
+        return;
+    }
+
+    if (password.length < 6) {
+        message.textContent = "パスワードは6文字以上にしてください。";
+        return;
+    }
+
+    message.textContent = "登録中です...";
+
+    const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password,
+    options: {
+        data: {
+            username: username
+        }
+    }
+});
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    if (data.session) {
+        message.textContent = "登録成功！ホームへ移動します。";
+        location.href = "index.html";
+    } else {
+        message.textContent =
+            "登録メールを確認してください。メール内のリンクから認証できます。";
+    }
+}
+
+
+// ログイン
+async function signIn() {
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const message = document.getElementById("message");
+
+    if (!email || !password) {
+        message.textContent = "メールアドレスとパスワードを入力してください。";
+        return;
+    }
+
+    message.textContent = "ログイン中です...";
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    location.href = "index.html";
+}
+
+</script>
+
+</body>
+</html>

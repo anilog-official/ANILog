@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniLog</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    background: #18181f;
+    padding: 30px 20px;
+    border-right: 1px solid #30303a;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    margin-bottom: 50px;
+}
+
+.logo span {
+    color: #a78bfa;
+}
+
+.menu {
+    display: block;
+    padding: 14px;
+    margin-bottom: 10px;
+    color: #aaa;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.menu:hover {
+    background: #252530;
+    color: white;
+}
+
+.menu.active {
+    background: #30264a;
+    color: white;
+}
+
+.main {
+    margin-left: 220px;
+    padding: 40px;
+}
+
+h1 {
+    font-size: 28px;
+}
+
+.subtitle {
+    color: #888;
+    margin-bottom: 35px;
+}
+
+.section {
+    margin-bottom: 40px;
+}
+
+.section-title {
+    font-size: 19px;
+    margin-bottom: 18px;
+}
+
+.card-container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: #1b1b24;
+    border: 1px solid #30303a;
+    border-radius: 12px;
+    padding: 20px;
+    width: 280px;
+}
+
+.poster {
+    height: 200px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #252530;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+}
+
+.poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.label {
+    color: #999;
+    font-size: 13px;
+}
+
+.anime-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.rating {
+    color: #f5c86b;
+}
+
+.friend-name {
+    color: #b9a0ff;
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+.friend-empty {
+    color: #888;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+@media(max-width:700px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+
+    .logo {
+        margin-bottom: 20px;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">Ani<span>Log</span></div>
+
+    <a href="index.html" class="menu active">ホーム</a>
+    <a href="profile.html" class="menu">マイページ</a>
+    <a href="search.html" class="menu">アニメ検索</a>
+    <a href="ranking.html" class="menu">ランキング</a>
+    <a href="friends.html" class="menu">友達</a>
+</div>
+
+<div class="main">
+
+    <h1>ホーム</h1>
+    <p class="subtitle">あなたと友達のアニメ記録</p>
+
+    <div class="section">
+        <h2 class="section-title">MY ANIME</h2>
+
+        <div class="card-container">
+
+            <div class="card">
+                <div class="label">最後に見たアニメ</div>
+                <div class="poster" id="poster1">読み込み中...</div>
+                <div class="anime-title" id="latestTitle">読み込み中...</div>
+<div class="label" id="latestStatus"></div>
+<div class="rating" id="latestRating"></div>
+            </div>
+
+            <div class="card">
+                <div class="label">一番好きなアニメ 👑</div>
+                <div class="poster" id="poster2">読み込み中...</div>
+                <div class="anime-title" id="favoriteTitle">読み込み中...</div>
+                <div class="rating">HALL OF FAME</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">MY FRIENDS</h2>
+
+        <div class="card-container" id="friendCards">
+            <p class="friend-empty">友達を読み込み中...</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://qbxplvthzkaubyljynrl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3T_Io16mrv62OuA1K_03nA_Am8d0sjS";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+async function getAnimeImage(title, id) {
+
+    const query = `
+        query ($search: String) {
+            Media(search: $search, type: ANIME) {
+                coverImage {
+                    extraLarge
+                    large
+                }
+            }
+        }
+    `;
+
+    try {
+
+        const response = await fetch(
+            "https://graphql.anilist.co",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    query: query,
+                    variables: { search: title }
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        const anime = data.data.Media;
+
+        if (!anime) {
+            throw new Error("作品が見つかりません");
+        }
+
+        const image = anime.coverImage.extraLarge
+            || anime.coverImage.large;
+
+        document.getElementById(id).innerHTML =
+            `<img src="${image}" alt="アニメ画像">`;
+
+    } catch (error) {
+
+        document.getElementById(id).textContent =
+            "画像を取得できませんでした";
+    }
+}
+
+getAnimeImage("Frieren: Beyond Journey's End", "poster1");
+
+
+// 殿堂の作品をホームに反映
+async function loadFavoriteAnime() {
+
+    const title = document.getElementById("favoriteTitle");
+    const poster = document.getElementById("poster2");
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) {
+        title.textContent = "ログインしてください";
+        poster.textContent = "未ログイン";
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("favorite_tiers")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("tier", "hall")
+        .limit(1)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        title.textContent = "読み込みエラー";
+        return;
+    }
+
+    if (!data) {
+        title.textContent = "殿堂に作品がありません";
+        poster.textContent = "未登録";
+        return;
+    }
+
+    title.textContent = data.title;
+
+    if (data.image) {
+        poster.innerHTML =
+            `<img src="${escapeHTML(data.image)}" alt="アニメ画像">`;
+    }
+}
+async function loadLatestAnime() {
+    const title = document.getElementById("latestTitle");
+    const poster = document.getElementById("poster1");
+    const statusText = document.getElementById("latestStatus");
+    const ratingText = document.getElementById("latestRating");
+
+    const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        title.textContent = "ログインしてください";
+        poster.textContent = "未ログイン";
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("anime_records")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        title.textContent = "読み込みエラー";
+        return;
+    }
+
+    if (!data) {
+        title.textContent = "まだ記録がありません";
+        poster.textContent = "未登録";
+        return;
+    }
+
+    title.textContent = data.title;
+    statusText.textContent = data.status || "未登録";
+    ratingText.textContent =
+        data.rating ? "★ " + data.rating + " / 10" : "未評価";
+
+    if (data.image) {
+        poster.innerHTML = `
+            <img src="${escapeHTML(data.image)}" alt="アニメ画像">
+        `;
+    }
+}
+
+// 友達をホームに表示
+function loadFriends() {
+
+    const friends = JSON.parse(
+        localStorage.getItem("friends") || "[]"
+    );
+
+    const container = document.getElementById("friendCards");
+
+    const selectedFriends = friends.filter(
+        friend => friend.selected
+    );
+
+    if (selectedFriends.length === 0) {
+
+        container.innerHTML = `
+            <p class="friend-empty">
+                表示する友達がいません。<br>
+                友達ページから表示する友達を選択してください。
+            </p>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = selectedFriends.map(friend => `
+
+        <div class="card">
+
+            <div class="friend-name">
+                ● ${escapeHTML(friend.name)}
+            </div>
+
+            <div class="label">最後に見たアニメ</div>
+
+            <div class="poster">
+                まだ記録は共有されていません
+            </div>
+
+            <div class="label">一番好きなアニメ</div>
+
+            <div class="poster">
+                まだ記録は共有されていません
+            </div>
+
+        </div>
+
+    `).join("");
+}
+
+
+// HTMLとして解釈されないようにする
+function escapeHTML(text) {
+
+    return String(text).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+loadFavoriteAnime();
+loadLatestAnime();
+loadFriends();
+
+</script>
+
+</body>
+</html>

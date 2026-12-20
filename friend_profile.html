@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniLog | 友達プロフィール</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 220px;
+    height: 100vh;
+    background: #18181f;
+    border-right: 1px solid #30303a;
+    padding: 25px 15px;
+}
+
+.logo {
+    color: #a78bfa;
+    font-size: 28px;
+    margin: 0 0 40px 10px;
+}
+
+.menu {
+    display: block;
+    color: #aaa;
+    text-decoration: none;
+    padding: 14px 15px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+}
+
+.menu:hover,
+.menu.active {
+    background: #292536;
+    color: #c4b5fd;
+}
+
+.logout {
+    width: 100%;
+    margin-top: 30px;
+    padding: 12px;
+    background: #292536;
+    border: 1px solid #554477;
+    border-radius: 8px;
+    color: #c4b5fd;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.logout:hover { background: #3a3050; }
+
+main {
+    max-width: 1100px;
+    margin-left: 220px;
+    padding: 40px;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+#friendAvatar {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #a78bfa;
+}
+
+.info {
+    color: #aaa;
+    margin: 15px 0;
+}
+
+#friendBio {
+    background: #1b1b24;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #30303a;
+    white-space: pre-wrap;
+}
+
+/* 履修済み作品数 */
+.stats-box {
+    margin-top: 20px;
+    padding: 20px;
+    background: #1b1b24;
+    border: 1px solid #8064c9;
+    border-radius: 12px;
+    width: fit-content;
+    min-width: 200px;
+}
+
+.stats-label {
+    color: #aaa;
+    font-size: 14px;
+}
+
+.stats-value {
+    color: #c4b5fd;
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+h2 {
+    margin-top: 50px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #333;
+}
+
+.card-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.card {
+    width: 180px;
+    padding: 12px;
+    background: #1b1b24;
+    border: 1px solid #30303a;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    border-color: #a78bfa;
+}
+
+.poster {
+    width: 100%;
+    height: 220px;
+    background: #252530;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+}
+
+.poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.anime-title {
+    font-weight: bold;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+.empty {
+    color: #888;
+    padding: 10px 0;
+}
+
+.tier-section {
+    padding: 22px;
+    margin-top: 25px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1c1c24, #121218);
+}
+
+.tier-section h2 {
+    margin-top: 0;
+    border-bottom: none;
+}
+
+.hall-section {
+    border: 2px solid #d4af37;
+    box-shadow: 0 0 20px #d4af3722;
+}
+
+.hall-section h2 { color: #f5d76e; }
+
+.four-section {
+    border: 2px solid #a83b3b;
+    box-shadow: 0 0 18px #a83b3b22;
+}
+
+.four-section h2 { color: #e87979; }
+
+.seven-section {
+    border: 2px solid #8064c9;
+    box-shadow: 0 0 18px #8064c922;
+}
+
+.seven-section h2 { color: #c4b5fd; }
+
+.common-section {
+    margin-top: 35px;
+    padding: 22px;
+    border: 1px solid #8064c9;
+    border-radius: 14px;
+    background: #1b1b24;
+}
+
+.common-section h2 {
+    margin-top: 0;
+    color: #c4b5fd;
+}
+
+.common-count {
+    color: #aaa;
+    margin-bottom: 20px;
+}
+
+.records-section { margin-top: 45px; }
+
+.record-group {
+    margin-top: 25px;
+    padding: 20px;
+    background: #18181f;
+    border: 1px solid #30303a;
+    border-radius: 12px;
+}
+
+.record-group h3 {
+    margin-top: 0;
+    color: #c4b5fd;
+}
+
+@media(max-width: 750px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 15px;
+    }
+
+    .logo { margin: 0 0 15px 5px; }
+
+    .menu {
+        display: inline-block;
+        padding: 10px;
+        margin: 3px;
+    }
+
+    .logout {
+        width: auto;
+        margin: 5px;
+    }
+
+    main {
+        margin-left: 0;
+        padding: 25px 15px;
+    }
+
+    .card { width: calc(50% - 8px); }
+}
+.friend-tier-card {
+    background: #1b1b24;
+    border: 1px solid #8064c9;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.friend-tier-card h3 {
+    color: #c4b5fd;
+    font-size: 22px;
+    margin-top: 0;
+}
+
+.friend-tier-card .tier {
+    display: flex;
+    align-items: stretch;
+    background: #20202a;
+    border-radius: 10px;
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+.friend-tier-card .rank {
+    width: 70px;
+    min-width: 70px;
+    background: #a78bfa;
+    color: #101014;
+    font-size: 26px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.friend-tier-card .anime-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px;
+}
+
+.friend-tier-card .anime-card {
+    width: 100px;
+}
+
+.friend-tier-card .anime-card img {
+    width: 100%;
+    height: 135px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.friend-tier-card .anime-card p {
+    font-size: 12px;
+    line-height: 1.4;
+}
+</style>
+
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <h1 class="logo">AniLog</h1>
+<a href="index.html" class="menu">ホーム</a>
+<a href="profile.html" class="menu">マイページ</a>
+<a href="search.html" class="menu">アニメ検索</a>
+<a href="records.html" class="menu">視聴記録</a>
+<a href="ranking.html" class="menu">ランキング</a>
+<a href="friends.html" class="menu active">友達</a>
+
+<button class="logout" onclick="logout()">ログアウト</button>
+</aside>
+
+<main>
+
+<div class="profile-header">
+    <img id="friendAvatar" src="" style="display:none;">
+<div>
+    <h1 id="friendName">読み込み中...</h1>
+    <p class="info">友達のプロフィール</p>
+</div>
+</div>
+
+<div id="friendBio">
+    自己紹介を読み込み中...
+</div>
+
+<div class="stats-box">
+    <div class="stats-label">📚 履修済み作品数</div>
+    <div class="stats-value" id="completedCount">読み込み中...</div>
+</div>
+
+<h2>最後に見たアニメ</h2>
+<div id="latestAnime" class="card-container"></div>
+
+<section class="common-section">
+    <h2>🤝 共通作品</h2>
+    <p id="commonCount" class="common-count">共通作品を読み込み中...</p>
+    <div id="commonAnime" class="card-container"></div>
+</section>
+
+<h2>殿堂入り 👑</h2>
+<section class="tier-section hall-section">
+    <h2>👑 殿堂入り</h2>
+    <div id="hall" class="card-container"></div>
+</section>
+
+<section class="tier-section four-section">
+    <h2>🔥 四皇</h2>
+    <div id="four" class="card-container"></div>
+</section>
+
+<section class="tier-section seven-section">
+    <h2>⚔️ 王下七武海</h2>
+    <div id="seven" class="card-container"></div>
+</section>
+
+<section class="records-section">
+    <h2>📚 視聴状況</h2>
+<div class="record-group">
+    <h3>🔖 気になるリスト</h3>
+    <div id="interestedAnime" class="card-container"></div>
+</div>
+
+<div class="record-group">
+    <h3>🏆 履修済み</h3>
+    <div id="completedAnime" class="card-container"></div>
+</div>
+
+<div class="record-group">
+    <h3>📅 履修予定</h3>
+    <div id="plannedAnime" class="card-container"></div>
+</div>
+
+<div class="record-group">
+    <h3>⏸ 途中切り</h3>
+    <div id="droppedAnime" class="card-container"></div>
+</div>
+</section>
+<section class="records-section">
+    <h2>公開Tier表</h2>
+    <div id="friendTierTables">
+        読み込み中...
+    </div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://qbxplvthzkaubyljynrl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3T_Io16mrv62OuA1K_03nA_Am8d0sjS";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const friendId = new URLSearchParams(location.search).get("id");
+
+function escapeHTML(text) {
+    return String(text || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function showAnime(containerId, anime) {
+    const container = document.getElementById(containerId);
+
+    if (!anime || anime.length === 0) {
+        container.innerHTML =
+            '<p class="empty">登録されていません。</p>';
+        return;
+    }
+
+    container.innerHTML = anime.map(item => `
+        <div class="card" onclick="openAnime(${Number(item.anime_id)})">
+            <div class="poster">
+                ${item.image
+                    ? `<img src="${escapeHTML(item.image)}" alt="作品画像">`
+                    : "画像なし"}
+            </div>
+
+            <div class="anime-title">
+                ${escapeHTML(item.title)}
+            </div>
+        </div>
+    `).join("");
+}
+
+function openAnime(id) {
+    if (id) {
+        location.href = `detail.html?id=${id}`;
+    }
+}
+
+async function logout() {
+    await supabaseClient.auth.signOut();
+    location.href = "login.html";
+}
+
+async function loadProfile() {
+
+    if (!friendId) {
+        document.getElementById("friendName").textContent =
+            "友達が指定されていません";
+        return;
+    }
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) {
+        location.href = "login.html";
+        return;
+    }
+
+    // 承認済みの友達か確認
+    const { data: friendship, error: friendshipError } =
+        await supabaseClient
+        .from("friendships")
+        .select("*")
+        .eq("status", "accepted")
+        .or(
+            `and(requester_id.eq.${user.id},addressee_id.eq.${friendId}),and(requester_id.eq.${friendId},addressee_id.eq.${user.id})`
+        )
+        .maybeSingle();
+
+    if (friendshipError || !friendship) {
+        document.getElementById("friendName").textContent =
+            "友達情報を確認できません";
+        return;
+    }
+
+    // プロフィール取得
+    const { data: profile, error: profileError } =
+        await supabaseClient
+        .from("profiles")
+        .select("username, bio, avatar_url")
+        .eq("id", friendId)
+        .maybeSingle();
+
+    if (profileError || !profile) {
+        document.getElementById("friendName").textContent =
+            "プロフィールを取得できません";
+        return;
+    }
+
+    document.getElementById("friendName").textContent =
+        profile.username || "ユーザー";
+
+    document.getElementById("friendBio").textContent =
+        profile.bio || "まだ自己紹介がありません。";
+
+    if (profile.avatar_url) {
+        const avatar = document.getElementById("friendAvatar");
+        avatar.src = profile.avatar_url;
+        avatar.style.display = "block";
+    }
+
+    // 友達の視聴記録取得
+    const { data: records, error: recordError } =
+        await supabaseClient
+        .from("anime_records")
+        .select("*")
+        .eq("user_id", friendId)
+        .order("updated_at", { ascending: false });
+
+    if (recordError) {
+        console.error(recordError);
+        document.getElementById("completedCount").textContent = "取得失敗";
+        return;
+    }
+
+    const animeRecords = records || [];
+
+    // 友達の履修済み作品数
+    const friendCompleted = animeRecords.filter(item =>
+        item.status === "履修済み"
+    );
+
+    document.getElementById("completedCount").textContent =
+        friendCompleted.length + "作品";
+
+    // 最後に見たアニメ
+    showAnime("latestAnime", animeRecords.slice(0, 1));
+
+    // 視聴状況ごとに表示
+    showAnime(
+        "interestedAnime",
+        animeRecords.filter(item =>
+            item.status === "気になるリスト"
+        )
+    );
+
+    showAnime("completedAnime", friendCompleted);
+
+    showAnime(
+        "plannedAnime",
+        animeRecords.filter(item =>
+            item.status === "履修予定"
+        )
+    );
+
+    showAnime(
+        "droppedAnime",
+        animeRecords.filter(item =>
+            item.status === "途中切り"
+        )
+    );
+
+    // 自分の履修済み作品を取得
+    const { data: myRecords, error: myRecordError } =
+        await supabaseClient
+        .from("anime_records")
+        .select("anime_id")
+        .eq("user_id", user.id)
+        .eq("status", "履修済み");
+
+    if (myRecordError) {
+        console.error(myRecordError);
+        document.getElementById("commonCount").textContent =
+            "共通作品を取得できませんでした。";
+        return;
+    }
+
+    // 友達との共通作品を比較
+    const myAnimeIds = new Set(
+        (myRecords || []).map(item => Number(item.anime_id))
+    );
+
+    const commonAnime = friendCompleted.filter(item =>
+        myAnimeIds.has(Number(item.anime_id))
+    );
+
+    document.getElementById("commonCount").textContent =
+        `共通作品は ${commonAnime.length} 作品です。`;
+
+    showAnime("commonAnime", commonAnime);
+
+    // お気に入り作品取得
+    const { data: favorites, error: favoriteError } =
+        await supabaseClient
+        .from("favorite_tiers")
+        .select("*")
+        .eq("user_id", friendId);
+
+    if (favoriteError) {
+        console.error(favoriteError);
+        return;
+    }
+
+    const favoriteRecords = favorites || [];
+
+    showAnime(
+        "hall",
+        favoriteRecords.filter(item =>
+            item.tier === "hall"
+        )
+    );
+
+    showAnime(
+        "four",
+        favoriteRecords.filter(item =>
+            item.tier === "four"
+        )
+    );
+
+    showAnime(
+        "seven",
+        favoriteRecords.filter(item =>
+            item.tier === "seven"
+        )
+    );
+}
+
+
+// 友達の公開Tier表を読み込む
+async function loadFriendTierTables() {
+const container = document.getElementById("friendTierTables");
+
+if (!container) {
+    console.error("friendTierTables が見つかりません");
+    return;
+}
+
+container.innerHTML = "";
+
+    const { data: tables, error } = await supabaseClient
+        .from("tier_tables")
+        .select("*")
+        .eq("user_id", friendId)
+        .eq("is_public", true);
+
+    if (error) {
+        console.error(error);
+        container.textContent = "Tier表を読み込めませんでした。";
+        return;
+    }
+
+    if (!tables || tables.length === 0) {
+        container.textContent = "公開Tier表はありません。";
+        return;
+    }
+
+    for (const table of tables) {
+        const { data: items, error: itemError } = await supabaseClient
+            .from("tier_items")
+            .select("*")
+            .eq("tier_table_id", table.id);
+
+        if (itemError) {
+            console.error(itemError);
+            continue;
+        }
+
+        const section = document.createElement("div");
+        section.className = "friend-tier-card";
+
+        let html = `<h3>${escapeHTML(table.title)}</h3>`;
+
+        ["S", "A", "B", "C", "D"].forEach(rank => {
+            const rankItems = (items || []).filter(
+                item => item.rank === rank
+            );
+
+            html += `
+                <div class="tier">
+                    <div class="rank">${rank}</div>
+                    <div class="anime-list">
+                        ${rankItems.map(item => `
+                            <div class="anime-card">
+                                <img src="${escapeHTML(item.image || "")}"
+                                     alt="${escapeHTML(item.title || "")}">
+                                <p>${escapeHTML(item.title || "")}</p>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `;
+        });
+
+        section.innerHTML = html;
+        container.appendChild(section);
+    }
+}
+
+</script>
+
+<script>
+    loadProfile();
+    loadFriendTierTables();
+</script>
+
+</body>
+</html>

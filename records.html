@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+
+<html lang="ja"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>AniLog | 視聴記録</title> <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style> * {     box-sizing: border-box; }  body {     margin: 0;     background: #101014;     color: white;     font-family: Arial, sans-serif; }  /* 左側メニュー */ .sidebar {     width: 220px;     height: 100vh;     position: fixed;     top: 0;     left: 0;     padding: 30px 20px;     background: #18181f;     border-right: 1px solid #30303a; }  .logo {     font-size: 26px;     font-weight: bold;     margin-bottom: 50px; }  .logo span {     color: #a78bfa; }  .menu {     display: block;     padding: 14px;     margin-bottom: 10px;     color: #aaa;     text-decoration: none;     border-radius: 8px; }  .menu:hover {     background: #252530; }  .menu.active {     background: #30264a;     color: white; }  .logout {     width: 100%;     padding: 14px;     margin-top: 30px;     border: 1px solid #393943;     border-radius: 8px;     background: #252530;     color: #aaa;     cursor: pointer;     font-size: 14px; }  .logout:hover {     background: #393943;     color: white; }  /* メイン画面 */ .main {     margin-left: 220px; }  main {     max-width: 1200px;     margin: auto;     padding: 35px 20px; }  h1 {     font-size: 28px; }  .subtitle {     color: #999; }  .tabs {     display: flex;     gap: 10px;     flex-wrap: wrap;     margin: 30px 0; }  .tabs button {     padding: 12px 20px;     border: 1px solid #393943;     border-radius: 8px;     background: #1b1b24;     color: white;     cursor: pointer; }  .tabs button.active {     background: #8b6cf6;     border-color: #8b6cf6; }  .grid {     display: grid;     grid-template-columns: repeat(auto-fill,minmax(170px,1fr));     gap: 20px; }  .card {     background: #1b1b24;     border: 1px solid #353541;     border-radius: 12px;     padding: 12px;     cursor: pointer; }  .card:hover {     border-color: #a78bfa;     transform: translateY(-3px); }  .card img {     width: 100%;     height: 230px;     object-fit: cover;     border-radius: 8px; }  .card h3 {     font-size: 14px; }  .rating {     color: #ffc85c; }  .empty {     color: #999;     margin-top: 30px; }  /* スマートフォン対応 */ @media (max-width: 700px) {     .sidebar {         width: 100%;         height: auto;         position: relative;         padding: 20px;     }      .logo {         margin-bottom: 20px;     }      .menu {         display: inline-block;         padding: 10px;         margin-bottom: 5px;     }      .logout {         width: auto;         margin-top: 10px;     }      .main {         margin-left: 0;     }      main {         padding: 25px 15px;     } } </style>
+
+</head>
+
+<body>
+
+<!-- 左側メニュー -->
+
+<aside class="sidebar">
+
+<div class="logo">Ani<span>Log</span></div>
+
+<a href="index.html" class="menu">ホーム</a>
+<a href="profile.html" class="menu">マイページ</a>
+<a href="search.html" class="menu">アニメ検索</a>
+<a href="records.html" class="menu active">視聴記録</a>
+<a href="ranking.html" class="menu">ランキング</a>
+<a href="friends.html" class="menu">友達</a>
+<a href="tier.html" class="menu">Tier表作成</a>
+
+<button class="logout" onclick="logout()">ログアウト</button>
+
+</aside>
+
+<!-- メイン画面 -->
+
+<div class="main">
+
+<main>
+
+<h1>マイ視聴記録</h1>
+<p class="subtitle">自分が登録したアニメを管理できます。</p>
+
+<div class="tabs">
+
+<button class="active" onclick="showRecords('気になるリスト',this)">
+    気になるリスト
+</button>
+
+<button onclick="showRecords('履修済み',this)">
+    履修済み
+</button>
+
+<button onclick="showRecords('履修予定',this)">
+    履修予定
+</button>
+
+<button onclick="showRecords('途中切り',this)">
+    途中切り
+</button>
+
+</div>
+
+<div id="count" class="subtitle"></div>
+
+<div class="grid" id="records"></div>
+
+<p id="empty" class="empty"></p>
+
+</main>
+
+</div>
+
+<script>
+
+// Supabase接続設定
+const SUPABASE_URL = "https://qbxplvthzkaubyljynrl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3T_Io16mrv62OuA1K_03nA_Am8d0sjS";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// ログアウト
+async function logout() {
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("ログアウトに失敗しました。");
+        console.error(error);
+        return;
+    }
+
+    location.href = "login.html";
+}
+
+
+// 視聴記録を表示
+async function showRecords(selected, button) {
+
+    const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        alert("ログインしてください。");
+        location.href = "login.html";
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("anime_records")
+        .select("*")
+        .eq("user_id", user.id);
+
+    if (error) {
+        console.error(error);
+        document.getElementById("empty").textContent =
+            "記録を読み込めませんでした：" + error.message;
+        return;
+    }
+
+    const list = data.filter(
+        anime => anime.status === selected
+    );
+
+    document.querySelectorAll(".tabs button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    document.getElementById("count").textContent =
+        list.length + "作品";
+
+    document.getElementById("empty").textContent =
+        list.length === 0
+        ? "まだ作品が登録されていません。"
+        : "";
+
+    const container = document.getElementById("records");
+    container.innerHTML = "";
+
+    list.forEach(anime => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const img = document.createElement("img");
+        img.src = anime.image;
+        img.alt = anime.title;
+
+        const title = document.createElement("h3");
+        title.textContent = anime.title;
+
+        const rating = document.createElement("p");
+        rating.className = "rating";
+        rating.textContent = anime.rating
+            ? "★ " + anime.rating + " / 10"
+            : "未評価";
+
+        card.append(img, title, rating);
+
+        card.onclick = () => {
+            location.href = "detail.html?id=" + anime.anime_id;
+        };
+
+        container.appendChild(card);
+
+    });
+}
+
+
+// 初期表示
+showRecords(
+    "気になるリスト",
+    document.querySelector(".tabs button")
+);
+
+</script>
+
+</body>
+</html>

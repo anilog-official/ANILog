@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tier表作成 | AniLog</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101014;
+    color: white;
+    font-family: sans-serif;
+}
+
+.sidebar {
+    width: 210px;
+    height: 100vh;
+    background: #18181f;
+    position: fixed;
+    padding: 25px 15px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.menu {
+    display: block;
+    color: #ccc;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 8px;
+    margin-bottom: 5px;
+}
+
+.menu:hover {
+    background: #292934;
+    color: white;
+}
+
+main {
+    margin-left: 210px;
+    padding: 35px;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+.search-area {
+    margin: 25px 0;
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    background: #20202a;
+    border: 1px solid #444;
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    width: 300px;
+}
+
+button {
+    background: #a78bfa;
+    color: #101014;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    cursor: pointer;
+}
+
+.result {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #20202a;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+
+.result img {
+    width: 55px;
+    height: 75px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.result select {
+    margin-left: auto;
+    padding: 8px;
+    background: #30303b;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+
+.tier {
+    display: flex;
+    align-items: center;
+    background: #20202a;
+    margin: 15px 0;
+    min-height: 110px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.rank {
+    width: 75px;
+    min-height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: bold;
+    background: #a78bfa;
+    color: #101014;
+}
+
+.anime-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+}
+
+.anime-card {
+    position: relative;
+}
+
+.anime-card img {
+    width: 75px;
+    height: 105px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.delete {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    padding: 3px 7px;
+    font-size: 12px;
+}
+
+#message {
+    color: #aaa;
+    margin-top: 10px;
+}
+#seasonYear,
+#seasonSelect {
+    background: #20202a;
+    color: white;
+    border: 1px solid #444;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.season-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #20202a;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+}
+
+.season-card img {
+    width: 65px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.season-card select {
+    margin-left: auto;
+    background: #30303b;
+    color: white;
+    padding: 8px;
+    border-radius: 5px;
+}
+.season-card,
+.result {
+    cursor: grab;
+}
+
+.season-card:active,
+.result:active {
+    cursor: grabbing;
+}
+
+.tier {
+    transition: border 0.15s;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">AniLog</div>
+    <a href="index.html" class="menu">ホーム</a>
+    <a href="profile.html" class="menu">マイページ</a>
+    <a href="search.html" class="menu">アニメ検索</a>
+    <a href="records.html" class="menu">視聴記録</a>
+    <a href="ranking.html" class="menu">ランキング</a>
+    <a href="friends.html" class="menu">友達</a>
+    <a href="tier.html" class="menu">Tier表作成</a>
+</div>
+
+<main>
+    <h1>Tier表作成</h1>
+    <p>好きなアニメを検索して、ランクに追加できます。</p>
+
+<div class="search-area">
+    <input id="searchInput" placeholder="アニメ名を入力">
+    <button onclick="searchAnime()">検索</button>
+
+    <select id="seasonYear"></select>
+
+    <select id="seasonSelect">
+        <option value="WINTER">冬アニメ</option>
+        <option value="SPRING">春アニメ</option>
+        <option value="SUMMER">夏アニメ</option>
+        <option value="FALL">秋アニメ</option>
+    </select>
+
+    <button onclick="searchSeasonAnime()">表示</button>
+</div>
+    <div id="results"></div>
+    <p id="message"></p>
+
+   <h2>マイTier表</h2>
+
+<div class="tier-controls">
+    <select id="tierTableSelect" onchange="switchTierTable()">
+    </select>
+
+   <div class="tier-controls">
+    <select id="tierTableSelect" onchange="switchTierTable()">
+    </select>
+
+    <button onclick="createTierTable()">
+        ＋ 新規作成
+    </button>
+
+    <button onclick="renameTierTable()">
+        名前変更
+    </button>
+
+    <button onclick="deleteTierTable()">
+        <button id="visibilityButton" onclick="toggleTierVisibility()">
+    公開する
+</button>
+        削除
+    </button>
+</div>
+        ＋ 新しいTier表
+    </button>
+</div>
+
+    <div id="tierTable"></div>
+    <h2 id="seasonTitle">シーズン別アニメ</h2>
+<div id="seasonResults"></div>
+</main>
+
+<script>
+const supabaseClient = supabase.createClient(
+    "https://qbxplvthzkaubyljynrl.supabase.co",
+    "sb_publishable_3T_Io16mrv62OuA1K_03nA_Am8d0sjS"
+);
+
+let currentUser;
+let tierTables = [];
+let tierTableId = null;
+let tierData = {
+    S: [],
+    A: [],
+    B: [],
+    C: [],
+    D: []
+};
+
+// 初期読み込み
+// 初期読み込み
+async function initializeTier() {
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) {
+        location.href = "login.html";
+        return;
+    }
+
+    currentUser = user;
+
+    const { data, error } = await supabaseClient
+        .from("tier_tables")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: true });
+
+    if (error) {
+        alert("Tier表の読み込みに失敗しました：" + error.message);
+        return;
+    }
+
+    tierTables = data || [];
+
+    // Tier表がなければ作成
+    if (tierTables.length === 0) {
+        await createTierTable();
+        return;
+    }
+
+    renderTierTableSelect();
+
+    tierTableId = tierTables[0].id;
+
+    document.getElementById("tierTableSelect").value =
+        tierTableId;
+
+    await loadTierItems();
+    updateVisibilityButton();
+}
+
+// Tier表の選択欄を表示
+function renderTierTableSelect() {
+    const select = document.getElementById("tierTableSelect");
+
+    select.innerHTML = "";
+
+    tierTables.forEach(table => {
+        const option = document.createElement("option");
+
+        option.value = table.id;
+        option.textContent = table.title;
+
+        select.appendChild(option);
+    });
+}
+
+// Tier表を切り替える
+async function switchTierTable() {
+    tierTableId = document.getElementById("tierTableSelect").value;
+
+    await loadTierItems();
+updateVisibilityButton();
+}
+
+// 新しいTier表を作成
+async function createTierTable() {
+    const title = prompt("新しいTier表の名前を入力してください。");
+
+    if (!title || !title.trim()) return;
+
+    const { data, error } = await supabaseClient
+        .from("tier_tables")
+        .insert({
+            user_id: currentUser.id,
+            title: title.trim()
+        })
+        .select()
+        .single();
+
+    if (error) {
+        alert("Tier表の作成に失敗しました：" + error.message);
+        return;
+    }
+
+    tierTables.push(data);
+
+    renderTierTableSelect();
+
+    tierTableId = data.id;
+
+    document.getElementById("tierTableSelect").value = data.id;
+
+    await loadTierItems();
+    updateVisibilityButton();
+    // Tier表の名前を変更
+async function renameTierTable() {
+    const table = tierTables.find(
+        item => item.id === tierTableId
+    );
+
+    if (!table) return;
+
+    const newTitle = prompt(
+        "新しい名前を入力してください。",
+        table.title
+    );
+
+    if (!newTitle || !newTitle.trim()) return;
+
+    const { error } = await supabaseClient
+        .from("tier_tables")
+        .update({
+            title: newTitle.trim()
+        })
+        .eq("id", tierTableId);
+
+    if (error) {
+        alert("名前の変更に失敗しました：" + error.message);
+        return;
+    }
+
+    table.title = newTitle.trim();
+
+    renderTierTableSelect();
+
+    document.getElementById("tierTableSelect").value =
+        tierTableId;
+
+    alert("名前を変更しました。");
+}
+// Tier表の公開・非公開を切り替える
+async function toggleTierVisibility() {
+    const table = tierTables.find(
+        item => item.id === tierTableId
+    );
+
+    if (!table) return;
+
+    const newStatus = !table.is_public;
+
+    const { error } = await supabaseClient
+        .from("tier_tables")
+        .update({
+            is_public: newStatus
+        })
+        .eq("id", tierTableId);
+
+    if (error) {
+        alert("公開設定の変更に失敗しました：" + error.message);
+        return;
+    }
+
+    table.is_public = newStatus;
+
+    updateVisibilityButton();
+}
+
+// 公開状態に合わせてボタンを変更
+function updateVisibilityButton() {
+    const table = tierTables.find(
+        item => item.id === tierTableId
+    );
+
+    if (!table) return;
+
+    document.getElementById("visibilityButton").textContent =
+        table.is_public ? "非公開にする" : "公開する";
+}
+// Tier表を削除
+async function deleteTierTable() {
+    const table = tierTables.find(
+        item => item.id === tierTableId
+    );
+
+    if (!table) return;
+
+    if (tierTables.length === 1) {
+        alert("最後のTier表は削除できません。");
+        return;
+    }
+
+    const answer = confirm(
+        "「" + table.title + "」を削除しますか？\n登録した作品も削除されます。"
+    );
+
+    if (!answer) return;
+
+    const { error } = await supabaseClient
+        .from("tier_tables")
+        .delete()
+        .eq("id", tierTableId);
+
+    if (error) {
+        alert("削除に失敗しました：" + error.message);
+        return;
+    }
+
+    tierTables = tierTables.filter(
+        item => item.id !== tierTableId
+    );
+
+    tierTableId = tierTables[0].id;
+
+    renderTierTableSelect();
+
+    document.getElementById("tierTableSelect").value =
+        tierTableId;
+
+    await loadTierItems();
+
+    alert("Tier表を削除しました。");
+}
+}
+
+// 登録作品を読み込む
+async function loadTierItems() {
+    const { data, error } = await supabaseClient
+        .from("tier_items")
+        .select("*")
+        .eq("tier_table_id", tierTableId);
+
+    if (error) {
+        alert("作品の読み込みに失敗しました：" + error.message);
+        return;
+    }
+
+    tierData = {
+        S: [],
+        A: [],
+        B: [],
+        C: [],
+        D: []
+    };
+
+    data.forEach(item => {
+        tierData[item.rank].push({
+            id: item.anime_id,
+            title: {
+                native: item.title,
+                romaji: item.title
+            },
+            coverImage: {
+                large: item.image
+            }
+        });
+    });
+
+    renderTier();
+}
+
+// アニメ検索
+async function searchAnime() {
+    const word = document.getElementById("searchInput").value;
+    const results = document.getElementById("results");
+
+    if (!word.trim()) return;
+
+    results.innerHTML = "検索中...";
+
+    const query = `
+    query ($search: String) {
+        Page(perPage: 10) {
+            media(search: $search, type: ANIME) {
+                id
+                title {
+                    romaji
+                    native
+                }
+                coverImage {
+                    large
+                }
+            }
+        }
+    }`;
+
+    try {
+        const response = await fetch("https://graphql.anilist.co", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                query: query,
+                variables: { search: word }
+            })
+        });
+
+        const data = await response.json();
+        results.innerHTML = "";
+
+        data.data.Page.media.forEach(anime => {
+            const div = document.createElement("div");
+            div.className = "result";
+div.draggable = true;
+
+div.ondragstart = (event) => {
+    event.dataTransfer.setData(
+        "anime",
+        JSON.stringify(anime)
+    );
+};
+            div.innerHTML = `
+                <img src="${anime.coverImage.large}">
+                <span>${anime.title.native || anime.title.romaji}</span>
+                <select>
+                    <option value="S">Sランク</option>
+                    <option value="A">Aランク</option>
+                    <option value="B">Bランク</option>
+                    <option value="C">Cランク</option>
+                    <option value="D">Dランク</option>
+                </select>
+                <button>追加</button>
+            `;
+
+            div.querySelector("button").onclick = () => {
+                const rank = div.querySelector("select").value;
+                addAnime(rank, anime);
+            };
+
+            results.appendChild(div);
+        });
+
+        if (data.data.Page.media.length === 0) {
+            results.innerHTML = "作品が見つかりませんでした。";
+        }
+
+    } catch (error) {
+        results.innerHTML = "検索に失敗しました。";
+    }
+}
+
+// 作品を追加
+async function addAnime(rank, anime) {
+    const exists = Object.values(tierData)
+        .flat()
+        .some(item => item.id === anime.id);
+
+    if (exists) {
+        document.getElementById("message").textContent =
+            "この作品はすでに登録されています。";
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("tier_items")
+        .insert({
+            tier_table_id: tierTableId,
+            anime_id: anime.id,
+            title: anime.title.native || anime.title.romaji,
+            image: anime.coverImage.large,
+            rank: rank
+        });
+
+    if (error) {
+        alert("追加に失敗しました：" + error.message);
+        return;
+    }
+
+    await loadTierItems();
+
+    document.getElementById("message").textContent =
+        "Tier表に追加しました。";
+}
+// Tier表の作品を別ランクに移動
+async function moveAnime(anime, oldRank, newRank) {
+
+    if (oldRank === newRank) return;
+
+    const { error } = await supabaseClient
+        .from("tier_items")
+        .update({
+            rank: newRank
+        })
+        .eq("tier_table_id", tierTableId)
+        .eq("anime_id", anime.id);
+
+    if (error) {
+        alert("ランクの変更に失敗しました：" + error.message);
+        return;
+    }
+
+    await loadTierItems();
+}
+// 作品を削除
+async function deleteAnime(rank, id) {
+    const { error } = await supabaseClient
+        .from("tier_items")
+        .delete()
+        .eq("tier_table_id", tierTableId)
+        .eq("anime_id", id);
+
+    if (error) {
+        alert("削除に失敗しました：" + error.message);
+        return;
+    }
+
+    await loadTierItems();
+}
+
+// Tier表を表示
+function renderTier() {
+    const table = document.getElementById("tierTable");
+    table.innerHTML = "";
+
+    ["S", "A", "B", "C", "D"].forEach(rank => {
+        const row = document.createElement("div");
+        // ドラッグした作品を受け取る
+row.ondragover = (event) => {
+    event.preventDefault();
+    row.style.border = "2px solid #a78bfa";
+};
+
+row.ondragleave = () => {
+    row.style.border = "";
+};
+
+row.ondrop = (event) => {
+    event.preventDefault();
+    row.style.border = "";
+
+    const animeData = event.dataTransfer.getData("anime");
+
+    if (!animeData) return;
+
+    const anime = JSON.parse(animeData);
+    const oldRank = event.dataTransfer.getData("oldRank");
+
+    if (oldRank) {
+        moveAnime(anime, oldRank, rank);
+    } else {
+        addAnime(rank, anime);
+    }
+};
+   
+        row.className = "tier";
+
+        row.innerHTML = `
+            <div class="rank">${rank}</div>
+            <div class="anime-list"></div>
+        `;
+
+        const list = row.querySelector(".anime-list");
+
+        tierData[rank].forEach(anime => {
+            const card = document.createElement("div");
+            card.className = "anime-card";
+      card.draggable = true;
+
+card.ondragstart = (event) => {
+    event.dataTransfer.effectAllowed = "move";
+
+    event.dataTransfer.setData(
+        "anime",
+        JSON.stringify(anime)
+    );
+
+    event.dataTransfer.setData("oldRank", rank);
+};
+
+            card.innerHTML = `
+                <img src="${anime.coverImage.large}"
+                     title="${anime.title.native || anime.title.romaji}">
+                <button class="delete">×</button>
+            `;
+
+            card.querySelector("button").onclick = () => {
+                deleteAnime(rank, anime.id);
+            };
+
+            list.appendChild(card);
+        });
+
+        table.appendChild(row);
+    });
+}
+// 年度選択欄を作成
+function setupSeasonYears() {
+    const select = document.getElementById("seasonYear");
+
+    for (let year = 2020; year <= 2035; year++) {
+        const option = document.createElement("option");
+        option.value = year;
+        option.textContent = year + "年";
+
+        if (year === 2026) {
+            option.selected = true;
+        }
+
+        select.appendChild(option);
+    }
+}
+
+// シーズン別アニメを検索
+async function searchSeasonAnime() {
+    const year = Number(document.getElementById("seasonYear").value);
+    const season = document.getElementById("seasonSelect").value;
+
+    const results = document.getElementById("seasonResults");
+    const title = document.getElementById("seasonTitle");
+
+    const seasonNames = {
+        WINTER: "冬",
+        SPRING: "春",
+        SUMMER: "夏",
+        FALL: "秋"
+    };
+
+    title.textContent = year + "年" + seasonNames[season] + "アニメ";
+    results.innerHTML = "作品を読み込んでいます...";
+
+    const query = `
+    query ($year: Int, $season: MediaSeason) {
+        Page(page: 1, perPage: 50) {
+            media(
+                type: ANIME
+                seasonYear: $year
+                season: $season
+                isAdult: false
+                sort: POPULARITY_DESC
+            ) {
+                id
+                title {
+                    native
+                    romaji
+                }
+                coverImage {
+                    large
+                }
+            }
+        }
+    }`;
+
+    try {
+        const response = await fetch("https://graphql.anilist.co", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                query: query,
+                variables: {
+                    year: year,
+                    season: season
+                }
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.errors) {
+            throw new Error(data.errors[0].message);
+        }
+
+        results.innerHTML = "";
+
+        data.data.Page.media.forEach(anime => {
+            const card = document.createElement("div");
+            card.className = "season-card";
+            card.draggable = true;
+
+card.ondragstart = (event) => {
+    event.dataTransfer.effectAllowed = "copy";
+
+    event.dataTransfer.setData(
+        "anime",
+        JSON.stringify(anime)
+    );
+};
+
+            const img = document.createElement("img");
+            img.src = anime.coverImage.large;
+
+            const name = document.createElement("span");
+            name.textContent =
+                anime.title.native || anime.title.romaji;
+
+            const select = document.createElement("select");
+
+            ["S", "A", "B", "C", "D"].forEach(rank => {
+                const option = document.createElement("option");
+                option.value = rank;
+                option.textContent = rank + "ランク";
+                select.appendChild(option);
+            });
+
+            const button = document.createElement("button");
+            button.textContent = "Tier表に追加";
+
+            button.onclick = () => {
+                addAnime(select.value, anime);
+            };
+
+            card.append(img, name, select, button);
+            results.appendChild(card);
+        });
+
+        if (data.data.Page.media.length === 0) {
+            results.textContent = "作品が見つかりませんでした。";
+        }
+
+    } catch (error) {
+        console.error(error);
+        results.textContent = "作品の取得に失敗しました。";
+    }
+}
+
+setupSeasonYears();
+// Tier表の公開・非公開を切り替える
+async function toggleTierVisibility() {
+    const table = tierTables.find(
+        item => item.id === tierTableId
+    );
+
+    if (!table) return;
+
+    const newStatus = !table.is_public;
+
+    const { error } = await supabaseClient
+        .from("tier_tables")
+        .update({ is_public: newStatus })
+        .eq("id", tierTableId);
+
+    if (error) {
+        alert("公開設定の変更に失敗しました：" + error.message);
+        return;
+    }
+
+    table.is_public = newStatus;
+    updateVisibilityButton();
+}
+
+// 公開状態に応じてボタンを変更
+function updateVisibilityButton() {
+    const table = tierTables.find(
+        item => item.id === tierTableId
+    );
+
+    if (!table) return;
+
+    document.getElementById("visibilityButton").textContent =
+        table.is_public ? "非公開にする" : "公開する";
+}
+initializeTier();
+// Tier表の名前を変更
+async function renameTierTable() {
+    const table = tierTables.find(
+        item => item.id === tierTableId
+    );
+
+    if (!table) return;
+
+    const newTitle = prompt(
+        "新しい名前を入力してください。",
+        table.title
+    );
+
+    if (!newTitle || !newTitle.trim()) return;
+
+    const { error } = await supabaseClient
+        .from("tier_tables")
+        .update({ title: newTitle.trim() })
+        .eq("id", tierTableId);
+
+    if (error) {
+        alert("名前の変更に失敗しました：" + error.message);
+        return;
+    }
+
+    table.title = newTitle.trim();
+    renderTierTableSelect();
+
+    document.getElementById("tierTableSelect").value = tierTableId;
+}
+
+
+// Tier表を削除
+async function deleteTierTable() {
+    const table = tierTables.find(
+        item => item.id === tierTableId
+    );
+
+    if (!table) return;
+
+    if (tierTables.length === 1) {
+        alert("最後のTier表は削除できません。");
+        return;
+    }
+
+    if (!confirm(
+        "「" + table.title + "」を削除しますか？\n作品も削除されます。"
+    )) return;
+
+    const { error } = await supabaseClient
+        .from("tier_tables")
+        .delete()
+        .eq("id", tierTableId);
+
+    if (error) {
+        alert("削除に失敗しました：" + error.message);
+        return;
+    }
+
+    tierTables = tierTables.filter(
+        item => item.id !== tierTableId
+    );
+
+    tierTableId = tierTables[0].id;
+
+    renderTierTableSelect();
+
+    document.getElementById("tierTableSelect").value = tierTableId;
+
+    await loadTierItems();
+}
+</script>
+
+</body>
+</html>

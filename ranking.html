@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniLog | ランキング</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #18181f;
+    padding: 30px 20px;
+    border-right: 1px solid #30303a;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    margin-bottom: 50px;
+}
+
+.logo span {
+    color: #a78bfa;
+}
+
+.menu {
+    display: block;
+    padding: 14px;
+    margin-bottom: 10px;
+    color: #aaa;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.menu:hover {
+    background: #252530;
+    color: white;
+}
+
+.menu.active {
+    background: #30264a;
+    color: white;
+}
+
+.main {
+    margin-left: 220px;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+.subtitle {
+    color: #999;
+}
+
+.ranking-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.tab {
+    padding: 12px 20px;
+    background: #1b1b24;
+    border: 1px solid #353541;
+    border-radius: 8px;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.tab:hover,
+.tab.active {
+    background: #30264a;
+    border-color: #a78bfa;
+    color: white;
+}
+
+.friend-select {
+    margin-top: 20px;
+}
+
+.friend-select label {
+    display: block;
+    color: #aaa;
+    margin-bottom: 8px;
+}
+
+select {
+    width: 100%;
+    max-width: 350px;
+    padding: 12px;
+    background: #1b1b24;
+    color: white;
+    border: 1px solid #554477;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    background: #1b1b24;
+    border: 1px solid #353541;
+    border-radius: 12px;
+    padding: 15px;
+    cursor: pointer;
+}
+
+.item:hover {
+    border-color: #a78bfa;
+}
+
+.rank {
+    width: 55px;
+    font-size: 25px;
+    font-weight: bold;
+    color: #a78bfa;
+    text-align: center;
+}
+
+.item img {
+    width: 90px;
+    height: 125px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.info {
+    flex: 1;
+}
+
+.info h3 {
+    margin: 0 0 10px;
+}
+
+.score {
+    color: #ffc85c;
+    font-size: 19px;
+}
+
+.empty {
+    color: #999;
+    margin-top: 30px;
+}
+
+@media(max-width:700px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 20px;
+    }
+
+    .logo {
+        margin-bottom: 20px;
+    }
+
+    .menu {
+        display: inline-block;
+        padding: 10px;
+        margin-bottom: 5px;
+    }
+
+    .main {
+        margin-left: 0;
+    }
+
+    .item {
+        gap: 12px;
+        padding: 10px;
+    }
+
+    .rank {
+        width: 40px;
+        font-size: 20px;
+    }
+
+    .item img {
+        width: 70px;
+        height: 100px;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">Ani<span>Log</span></div>
+
+<a href="index.html" class="menu">ホーム</a>
+<a href="profile.html" class="menu">マイページ</a>
+<a href="search.html" class="menu">アニメ検索</a>
+<a href="records.html" class="menu">視聴記録</a>
+<a href="ranking.html" class="menu active">ランキング</a>
+<a href="friends.html" class="menu">友達</a>
+<a href="tier.html" class="menu">Tier表作成</a>
+
+<button class="menu" onclick="logout()" style="
+    width:100%;
+    text-align:left;
+    background:transparent;
+    border:none;
+    font-size:16px;
+    cursor:pointer;
+">ログアウト</button>
+
+</div>
+
+<div class="main">
+
+<main>
+
+<h1>アニメランキング</h1>
+
+<p class="subtitle" id="rankingSubtitle">
+    自分が評価したアニメのランキング
+</p>
+
+<div class="ranking-tabs">
+    <button class="tab active" id="myTab" onclick="showMyRanking()">
+        自分のランキング
+    </button>
+
+    <button class="tab" id="friendTab" onclick="showFriendRanking()">
+        友達のランキング
+    </button>
+</div>
+
+<div id="friendSelectArea" class="friend-select" style="display:none;">
+    <label for="friendSelect">ランキングを見る友達</label>
+    <select id="friendSelect" onchange="loadFriendRanking()">
+        <option value="">友達を選択してください</option>
+    </select>
+</div>
+
+<div id="count" class="subtitle"></div>
+
+<div id="ranking" class="ranking-list"></div>
+
+<p id="empty" class="empty"></p>
+
+</main>
+
+</div>
+
+<script>
+
+// Supabase接続設定
+const SUPABASE_URL = "https://qbxplvthzkaubyljynrl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3T_Io16mrv62OuA1K_03nA_Am8d0sjS";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+let friends = [];
+
+// ログアウト
+async function logout() {
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("ログアウトに失敗しました。");
+        console.error(error);
+        return;
+    }
+
+    location.href = "login.html";
+}
+
+// ランキングを画面に表示
+function displayRanking(list) {
+
+    const ranking = document.getElementById("ranking");
+
+    ranking.innerHTML = "";
+
+    document.getElementById("count").textContent =
+        list.length + "作品";
+
+    document.getElementById("empty").textContent =
+        list.length === 0
+        ? "まだ評価した作品がありません。"
+        : "";
+
+    let previousScore = null;
+    let currentRank = 0;
+
+    list.forEach((anime, index) => {
+
+        if (Number(anime.rating) !== previousScore) {
+            currentRank = index + 1;
+        }
+
+        previousScore = Number(anime.rating);
+
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const rank = document.createElement("div");
+        rank.className = "rank";
+        rank.textContent = currentRank + "位";
+
+        const img = document.createElement("img");
+        img.src = anime.image || "";
+        img.alt = anime.title || "作品画像";
+
+        const info = document.createElement("div");
+        info.className = "info";
+
+        const title = document.createElement("h3");
+        title.textContent = anime.title || "タイトルなし";
+
+        const score = document.createElement("div");
+        score.className = "score";
+        score.textContent = "★ " + anime.rating + " / 10";
+
+        info.append(title, score);
+        item.append(rank, img, info);
+
+        item.onclick = () => {
+            location.href = "detail.html?id=" + anime.anime_id;
+        };
+
+        ranking.appendChild(item);
+    });
+}
+
+// 自分のランキング
+async function loadMyRanking() {
+
+    document.getElementById("rankingSubtitle").textContent =
+        "自分が評価したアニメのランキング";
+
+    const { data, error } = await supabaseClient
+        .from("anime_records")
+        .select("*")
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        console.error(error);
+        document.getElementById("empty").textContent =
+            "ランキングを読み込めませんでした。";
+        return;
+    }
+
+    const list = (data || [])
+        .filter(anime => Number(anime.rating) > 0)
+        .sort((a, b) => Number(b.rating) - Number(a.rating));
+
+    displayRanking(list);
+}
+
+// 友達一覧を取得
+async function loadFriends() {
+
+    const { data, error } = await supabaseClient
+        .from("friendships")
+        .select("*")
+        .eq("status", "accepted")
+        .or(
+            `requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`
+        );
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    const friendIds = (data || []).map(item =>
+        item.requester_id === currentUser.id
+            ? item.addressee_id
+            : item.requester_id
+    );
+
+    if (friendIds.length === 0) {
+        return;
+    }
+
+    const { data: profiles, error: profileError } =
+        await supabaseClient
+        .from("profiles")
+        .select("id, username")
+        .in("id", friendIds);
+
+    if (profileError) {
+        console.error(profileError);
+        return;
+    }
+
+    friends = profiles || [];
+
+    const select = document.getElementById("friendSelect");
+
+    friends.forEach(friend => {
+
+        const option = document.createElement("option");
+
+        option.value = friend.id;
+        option.textContent = friend.username || "ユーザー";
+
+        select.appendChild(option);
+    });
+}
+
+// 自分のランキングを表示
+function showMyRanking() {
+
+    document.getElementById("myTab").classList.add("active");
+    document.getElementById("friendTab").classList.remove("active");
+
+    document.getElementById("friendSelectArea").style.display = "none";
+
+    loadMyRanking();
+}
+
+// 友達のランキング画面を表示
+function showFriendRanking() {
+
+    document.getElementById("friendTab").classList.add("active");
+    document.getElementById("myTab").classList.remove("active");
+
+    document.getElementById("friendSelectArea").style.display = "block";
+
+    document.getElementById("rankingSubtitle").textContent =
+        "友達が評価したアニメのランキング";
+
+    document.getElementById("ranking").innerHTML = "";
+    document.getElementById("count").textContent = "";
+    document.getElementById("empty").textContent =
+        friends.length === 0
+        ? "まだ友達が登録されていません。"
+        : "友達を選択してください。";
+}
+
+// 選択した友達のランキングを取得
+async function loadFriendRanking() {
+
+    const friendId = document.getElementById("friendSelect").value;
+
+    if (!friendId) {
+        document.getElementById("ranking").innerHTML = "";
+        document.getElementById("count").textContent = "";
+        document.getElementById("empty").textContent =
+            "友達を選択してください。";
+        return;
+    }
+
+    const friend = friends.find(item => item.id === friendId);
+
+    document.getElementById("rankingSubtitle").textContent =
+        (friend?.username || "友達") + "の評価ランキング";
+
+    document.getElementById("empty").textContent =
+        "ランキングを読み込み中...";
+
+    const { data, error } = await supabaseClient
+        .from("anime_records")
+        .select("*")
+        .eq("user_id", friendId);
+
+    if (error) {
+        console.error(error);
+
+        document.getElementById("empty").textContent =
+            "友達のランキングを読み込めませんでした。";
+
+        return;
+    }
+
+    const list = (data || [])
+        .filter(anime => Number(anime.rating) > 0)
+        .sort((a, b) => Number(b.rating) - Number(a.rating));
+
+    displayRanking(list);
+}
+
+// 初期表示
+async function initialize() {
+
+    const { data: { user }, error } =
+        await supabaseClient.auth.getUser();
+
+    if (error || !user) {
+        alert("ログインしてください。");
+        location.href = "login.html";
+        return;
+    }
+
+    currentUser = user;
+
+    await loadFriends();
+    await loadMyRanking();
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>

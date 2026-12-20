@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniLog | Anime Detail</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 30px 20px;
+    background: #18181f;
+    border-right: 1px solid #30303a;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 50px;
+}
+
+.logo span { color: #a78bfa; }
+
+.menu {
+    display: block;
+    padding: 14px;
+    margin-bottom: 10px;
+    color: #aaa;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+.menu:hover { background: #252530; }
+
+.menu.active {
+    background: #30264a;
+    color: white;
+}
+
+.logout {
+    width: 100%;
+    padding: 14px;
+    margin-top: 30px;
+    border: 1px solid #393943;
+    border-radius: 8px;
+    background: #252530;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.logout:hover {
+    background: #393943;
+    color: white;
+}
+
+.main { margin-left: 220px; }
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+#loading {
+    color: #b9a0ff;
+    font-size: 16px;
+}
+
+.detail {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.poster {
+    width: 260px;
+    max-width: 100%;
+    border-radius: 12px;
+}
+
+.info {
+    flex: 1;
+    min-width: 280px;
+}
+
+h1 { font-size: 28px; }
+
+.sub { color: #999; }
+
+.panel {
+    background: #1b1b24;
+    border: 1px solid #353541;
+    border-radius: 12px;
+    padding: 22px;
+    margin-top: 25px;
+}
+
+button, select {
+    background: #292532;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 7px;
+    padding: 11px 15px;
+    cursor: pointer;
+    margin: 4px;
+}
+
+button:hover { background: #8b6cf6; }
+
+button.active { background: #8b6cf6; }
+
+.rating-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.cast-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+    gap: 15px;
+}
+
+.cast-card {
+    background: #24242d;
+    padding: 12px;
+    border-radius: 9px;
+}
+
+.cast-card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+.cast-card p { font-size: 13px; }
+
+.message { color: #b9a0ff; }
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 20px;
+    }
+
+    .logo { margin-bottom: 20px; }
+
+    .menu {
+        display: inline-block;
+        padding: 10px;
+        margin-bottom: 5px;
+    }
+
+    .logout {
+        width: auto;
+        margin-top: 10px;
+    }
+
+    .main { margin-left: 0; }
+
+    main { padding: 25px 15px; }
+}
+</style>
+
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">Ani<span>Log</span></div>
+
+<a href="index.html" class="menu">ホーム</a>
+<a href="profile.html" class="menu">マイページ</a>
+<a href="search.html" class="menu">アニメ検索</a>
+<a href="records.html" class="menu">視聴記録</a>
+<a href="ranking.html" class="menu">ランキング</a>
+<a href="friends.html" class="menu">友達</a>
+
+<button class="logout" onclick="logout()">ログアウト</button>
+
+</aside>
+
+<div class="main">
+<main>
+
+<h1>アニメ詳細</h1>
+
+<p id="loading">作品情報を取得しています...</p>
+
+<div id="content" style="display:none">
+
+    <div class="detail">
+
+        <img id="poster" class="poster" alt="作品画像">
+
+        <div class="info">
+
+            <h1 id="title"></h1>
+
+            <p id="english" class="sub"></p>
+
+            <p id="meta" class="sub"></p>
+
+            <p id="genres"></p>
+
+            <h3>あらすじ</h3>
+
+            <p id="description"></p>
+
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <h2>評価</h2>
+
+        <p class="sub">1〜10点で評価してください。</p>
+
+        <div id="ratingButtons" class="rating-buttons"></div>
+
+        <p id="ratingText" class="message">未評価</p>
+    </div>
+
+    <div class="panel">
+        <h2>視聴状況</h2>
+
+        <div id="statusButtons">
+            <button data-status="気になるリスト">気になるリスト</button>
+            <button data-status="履修済み">履修済み</button>
+            <button data-status="履修予定">履修予定</button>
+            <button data-status="途中切り">途中切り</button>
+        </div>
+
+        <p id="statusText" class="message">未登録</p>
+    </div>
+
+    <div class="panel">
+        <h2>プロフィール登録</h2>
+
+        <select id="category">
+            <option value="hall">殿堂</option>
+            <option value="four">四皇</option>
+            <option value="seven">王下七武海</option>
+        </select>
+
+        <button onclick="registerFavorite()">登録する</button>
+
+        <p id="favoriteMessage" class="message"></p>
+    </div>
+
+    <div class="panel">
+        <h2>キャスト・声優</h2>
+
+        <div id="cast" class="cast-grid"></div>
+    </div>
+
+</div>
+
+</main>
+</div>
+
+<script>
+const animeId = new URLSearchParams(location.search).get("id");
+
+const SUPABASE_URL = "https://qbxplvthzkaubyljynrl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3T_Io16mrv62OuA1K_03nA_Am8d0sjS";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const DETAIL_HISTORY_KEY = "anilog_detail_history";
+
+let anime = null;
+let rating = 0;
+let status = "";
+let favoriteCategory = null;
+
+// ログアウト
+async function logout() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("ログアウトに失敗しました。");
+        console.error(error);
+        return;
+    }
+
+    location.href = "login.html";
+}
+
+// 詳細閲覧履歴を保存
+function saveDetailHistory() {
+    if (!anime) return;
+
+    let history = [];
+
+    try {
+        history = JSON.parse(
+            localStorage.getItem(DETAIL_HISTORY_KEY) || "[]"
+        );
+
+        if (!Array.isArray(history)) history = [];
+
+    } catch (error) {
+        history = [];
+    }
+
+    const animeTitle =
+        anime.title.native || anime.title.romaji;
+
+    const animeImage =
+        anime.coverImage.large || anime.coverImage.extraLarge;
+
+    // 同じ作品の重複を防ぐ
+    history = history.filter(
+        item => Number(item.id) !== Number(anime.id)
+    );
+
+    // 最新の閲覧作品を先頭に追加
+    history.unshift({
+        id: anime.id,
+        title: animeTitle,
+        image: animeImage,
+        viewedAt: new Date().toISOString()
+    });
+
+    // 最大20作品まで保存
+    history = history.slice(0, 20);
+
+    localStorage.setItem(
+        DETAIL_HISTORY_KEY,
+        JSON.stringify(history)
+    );
+}
+
+// AniList GraphQL
+const query = `
+query ($id: Int) {
+    Media(id: $id, type: ANIME) {
+        id
+
+        title {
+            romaji
+            english
+            native
+        }
+
+        coverImage {
+            extraLarge
+            large
+        }
+
+        description(asHtml: false)
+
+        episodes
+        seasonYear
+        format
+        genres
+
+        characters(perPage: 20, sort: ROLE) {
+            edges {
+                node {
+                    name {
+                        full
+                        native
+                    }
+                    image {
+                        large
+                    }
+                }
+
+                voiceActors(language: JAPANESE) {
+                    name {
+                        full
+                        native
+                    }
+                    image {
+                        large
+                    }
+                }
+            }
+        }
+    }
+}
+`;
+
+// 作品情報を取得
+async function loadAnime() {
+    const loading = document.getElementById("loading");
+
+    if (!animeId || !/^\d+$/.test(animeId)) {
+        loading.textContent =
+            "作品IDがありません。検索画面から選択してください。";
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "https://graphql.anilist.co",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    query: query,
+                    variables: {
+                        id: Number(animeId)
+                    }
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error("API通信エラー：" + response.status);
+        }
+
+        if (data.errors) {
+            throw new Error(data.errors[0].message);
+        }
+
+        anime = data.data.Media;
+
+        if (!anime) {
+            throw new Error("作品が見つかりませんでした。");
+        }
+
+        document.getElementById("poster").src =
+            anime.coverImage.extraLarge || anime.coverImage.large;
+
+        document.getElementById("title").textContent =
+            anime.title.native || anime.title.romaji;
+
+        document.getElementById("english").textContent =
+            anime.title.english
+                ? "英語名：" + anime.title.english
+                : "";
+
+        document.getElementById("meta").textContent =
+            `${anime.seasonYear || "不明"}年 / ${anime.episodes || "不明"}話 / ${anime.format || ""}`;
+
+        const genreNames = {
+            "Action": "アクション",
+            "Adventure": "冒険",
+            "Comedy": "コメディ",
+            "Drama": "ドラマ",
+            "Fantasy": "ファンタジー",
+            "Horror": "ホラー",
+            "Mystery": "ミステリー",
+            "Romance": "恋愛",
+            "Sci-Fi": "SF",
+            "Slice of Life": "日常",
+            "Sports": "スポーツ",
+            "Supernatural": "超自然",
+            "Thriller": "スリラー",
+            "Ecchi": "お色気",
+            "Psychological": "心理",
+            "Mecha": "ロボット",
+            "Music": "音楽",
+            "Mahou Shoujo": "魔法少女",
+            "Hentai": "成人向け"
+        };
+
+        document.getElementById("genres").textContent =
+            anime.genres.map(g => genreNames[g] || g).join(" / ");
+
+        document.getElementById("description").textContent =
+            await translateToJapanese(anime.description);
+
+        showCast();
+
+        // 詳細閲覧履歴に保存
+        saveDetailHistory();
+
+        await loadSaved();
+await loadFavoriteStatus();
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("content").style.display = "block";
+
+    } catch (error) {
+        loading.textContent =
+            "読み込みエラー：" + error.message;
+    }
+}
+
+// あらすじを日本語に翻訳
+async function translateToJapanese(text) {
+    if (!text) return "あらすじ情報なし";
+
+    const cacheKey = "translation_" + text;
+    const saved = localStorage.getItem(cacheKey);
+
+    if (saved) return saved;
+
+    try {
+        const url =
+            "https://api.mymemory.translated.net/get?q=" +
+            encodeURIComponent(text) +
+            "&langpair=en|ja";
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.responseStatus !== 200) {
+            throw new Error("翻訳に失敗しました");
+        }
+
+        const translated = data.responseData.translatedText;
+
+        localStorage.setItem(cacheKey, translated);
+
+        return translated;
+
+    } catch (error) {
+        console.error("翻訳エラー:", error);
+        return text;
+    }
+}
+
+// キャスト・声優表示
+function showCast() {
+    const cast = document.getElementById("cast");
+
+    cast.innerHTML = "";
+
+    anime.characters.edges.forEach(edge => {
+        const character = edge.node;
+        const actor = edge.voiceActors[0];
+
+        const card = document.createElement("div");
+        card.className = "cast-card";
+
+        const img = document.createElement("img");
+        img.src = actor?.image.large || character.image.large;
+
+        const name = document.createElement("p");
+        name.textContent =
+            character.name.native || character.name.full;
+
+        const voice = document.createElement("p");
+        voice.textContent = actor
+            ? (actor.name.native || actor.name.full)
+            : "声優情報なし";
+
+        card.append(img, name, voice);
+        cast.appendChild(card);
+    });
+}
+
+// Supabaseから視聴記録を読み込む
+async function loadSaved() {
+    const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        alert("ログインしてください。");
+        location.href = "login.html";
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("anime_records")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("anime_id", anime.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        alert("視聴記録を読み込めませんでした。");
+        return;
+    }
+
+    if (data) {
+        rating = data.rating || 0;
+        status = data.status || "";
+    }
+
+    renderButtons();
+}
+async function loadFavoriteStatus() {
+    const message = document.getElementById("favoriteMessage");
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    const { data, error } = await supabaseClient
+        .from("favorite_tiers")
+        .select("tier")
+        .eq("user_id", user.id)
+        .eq("anime_id", anime.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    favoriteCategory = data?.tier || null;
+
+    if (favoriteCategory) {
+        document.getElementById("category").value =
+            favoriteCategory;
+
+        const names = {
+            hall: "殿堂",
+            four: "四皇",
+            seven: "王下七武海"
+        };
+
+        message.textContent =
+            "現在の登録：" + names[favoriteCategory];
+    } else {
+        message.textContent = "まだ登録されていません。";
+    }
+}
+
+// Supabaseに視聴記録を保存
+async function saveRecord() {
+    const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        alert("ログインしてください。");
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("anime_records")
+        .upsert({
+            user_id: user.id,
+            anime_id: anime.id,
+            title: anime.title.native || anime.title.romaji,
+            image: anime.coverImage.large,
+            rating: rating,
+            status: status,
+            updated_at: new Date().toISOString()
+        }, {
+            onConflict: "user_id,anime_id"
+        });
+
+    if (error) {
+        console.error(error);
+        alert("保存に失敗しました：" + error.message);
+    }
+}
+
+// 評価・視聴状況のボタン表示
+function renderButtons() {
+    const buttons = document.getElementById("ratingButtons");
+
+    buttons.innerHTML = "";
+
+    for (let i = 1; i <= 10; i++) {
+        const button = document.createElement("button");
+
+        button.textContent = i;
+
+        if (rating === i) {
+            button.classList.add("active");
+        }
+
+        button.onclick = () => setRating(i);
+
+        buttons.appendChild(button);
+    }
+
+    document.getElementById("ratingText").textContent =
+        rating ? `評価：${rating} / 10` : "未評価";
+
+    document.querySelectorAll("#statusButtons button").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.status === status
+        );
+    });
+
+    document.getElementById("statusText").textContent =
+        status || "未登録";
+}
+
+// 評価を変更
+function setRating(value) {
+    rating = value;
+    saveRecord();
+    renderButtons();
+}
+
+// 視聴状況を変更
+document.querySelectorAll("#statusButtons button").forEach(button => {
+    button.onclick = () => {
+        status = button.dataset.status;
+        saveRecord();
+        renderButtons();
+    };
+});
+
+// プロフィールのお気に入り登録
+// プロフィールのお気に入り登録
+async function registerFavorite() {
+    const category = document.getElementById("category").value;
+    const message = document.getElementById("favoriteMessage");
+
+    const limits = {
+        hall: 1,
+        four: 4,
+        seven: 7
+    };
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    const { data: favorites, error } = await supabaseClient
+        .from("favorite_tiers")
+        .select("*")
+        .eq("user_id", user.id);
+
+    if (error) {
+        message.textContent = "登録情報を取得できませんでした。";
+        return;
+    }
+
+    const current = favorites.find(
+        item => Number(item.anime_id) === Number(anime.id)
+    );
+
+    if (current && current.tier === category) {
+        message.textContent = "すでにこの区分に登録されています。";
+        return;
+    }
+
+    const count = favorites.filter(
+        item => item.tier === category
+    ).length;
+
+    if (count >= limits[category]) {
+        message.textContent = "登録枠がいっぱいです。";
+        return;
+    }
+
+    let result;
+
+    if (current) {
+        result = await supabaseClient
+            .from("favorite_tiers")
+            .update({ tier: category })
+            .eq("user_id", user.id)
+            .eq("anime_id", anime.id);
+    } else {
+        result = await supabaseClient
+            .from("favorite_tiers")
+            .insert({
+                user_id: user.id,
+                tier: category,
+                anime_id: anime.id,
+                title: anime.title.native || anime.title.romaji,
+                image: anime.coverImage.large
+            });
+    }
+
+    if (result.error) {
+        message.textContent =
+            "登録に失敗しました：" + result.error.message;
+        return;
+    }
+
+    favoriteCategory = category;
+
+    const names = {
+        hall: "殿堂",
+        four: "四皇",
+        seven: "王下七武海"
+    };
+
+    message.textContent =
+        names[category] + "に登録しました。";
+}
+
+loadAnime();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniLog | 友達</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #18181f;
+    padding: 30px 20px;
+    border-right: 1px solid #30303a;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    margin-bottom: 50px;
+}
+
+.logo span {
+    color: #a78bfa;
+}
+
+.menu {
+    display: block;
+    padding: 14px;
+    margin-bottom: 10px;
+    color: #aaa;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.menu:hover {
+    background: #252530;
+    color: white;
+}
+
+.menu.active {
+    background: #30264a;
+    color: white;
+}
+
+.main {
+    margin-left: 220px;
+}
+
+main {
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    border-bottom: 1px solid #333;
+    padding-bottom: 12px;
+    margin-top: 35px;
+}
+
+.add-area {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    background: #222;
+    border: 1px solid #444;
+    border-radius: 8px;
+    color: white;
+    font-size: 15px;
+}
+
+button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #7565e8;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover { opacity: 0.8; }
+
+.friend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    background: #1d1d1d;
+    padding: 17px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+}
+
+.friend-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #7565e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.friend-name { font-size: 16px; }
+
+.delete { background: #a33b3b; }
+.reject { background: #555; }
+
+.empty {
+    color: #888;
+    padding: 20px 0;
+}
+
+.note {
+    color: #888;
+    font-size: 13px;
+    margin-top: 20px;
+}
+
+.code-box {
+    background: #1d1d1d;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+#myCode {
+    color: #b9a0ff;
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.message {
+    color: #b9a0ff;
+    min-height: 24px;
+    margin-top: 12px;
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+
+    .logo {
+        margin-bottom: 20px;
+    }
+
+    .main {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 500px) {
+    .add-area { flex-direction: column; }
+    .friend { flex-wrap: wrap; }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">Ani<span>Log</span></div>
+
+<a href="index.html" class="menu">ホーム</a>
+<a href="profile.html" class="menu">マイページ</a>
+<a href="search.html" class="menu">アニメ検索</a>
+<a href="ranking.html" class="menu">ランキング</a>
+<a href="friends.html" class="menu active">友達</a>
+<a href="tier.html" class="menu">Tier表作成</a>
+
+<button class="menu" onclick="logout()" style="
+    width:100%;
+    text-align:left;
+    background:transparent;
+    border:none;
+    font-size:16px;
+    cursor:pointer;
+">ログアウト</button>
+
+</div>
+
+<div class="main">
+
+<main>
+
+<h1>友達</h1>
+
+<h2>自分の友達コード</h2>
+
+<div class="code-box">
+    <div id="myCode">読み込み中...</div>
+    <p class="note">このコードを友達に教えてください。</p>
+</div>
+
+<h2>友達を追加</h2>
+
+<p>友達のコードを入力して検索してください。</p>
+
+<div class="add-area">
+    <input
+        type="text"
+        id="friendCode"
+        maxlength="8"
+        placeholder="8文字の友達コード"
+    >
+    <button onclick="searchFriend()">検索</button>
+</div>
+
+<div id="searchResult"></div>
+<div id="message" class="message"></div>
+
+<h2>届いた友達申請</h2>
+<div id="incomingList">
+    <p class="empty">読み込み中...</p>
+</div>
+
+<h2>送った友達申請</h2>
+<div id="outgoingList">
+    <p class="empty">読み込み中...</p>
+</div>
+
+<h2>友達一覧</h2>
+<div id="friendList">
+    <p class="empty">読み込み中...</p>
+</div>
+
+<p class="note">
+    「ホームに表示する」にチェックを入れると、ホーム画面に友達が表示されます。
+</p>
+
+</main>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://qbxplvthzkaubyljynrl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3T_Io16mrv62OuA1K_03nA_Am8d0sjS";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+let friendships = [];
+
+async function logout() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("ログアウトに失敗しました。");
+        console.error(error);
+        return;
+    }
+
+    location.href = "login.html";
+}
+
+function showMessage(text) {
+    document.getElementById("message").textContent = text;
+}
+
+async function initialize() {
+    const { data, error } = await supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+        alert("ログインしてください。");
+        location.href = "login.html";
+        return;
+    }
+
+    currentUser = data.user;
+
+    await loadMyCode();
+    await loadFriendships();
+}
+
+async function loadMyCode() {
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("friend_code")
+        .eq("id", currentUser.id)
+        .single();
+
+    if (error) {
+        document.getElementById("myCode").textContent =
+            "コードを取得できませんでした";
+        console.error(error);
+        return;
+    }
+
+    document.getElementById("myCode").textContent =
+        data.friend_code;
+}
+
+async function searchFriend() {
+    const code = document.getElementById("friendCode")
+        .value.trim().toUpperCase();
+
+    const result = document.getElementById("searchResult");
+    result.innerHTML = "";
+    showMessage("");
+
+    if (!/^[A-Z0-9]{8}$/.test(code)) {
+        showMessage("8文字の友達コードを入力してください。");
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .rpc("find_profile_by_friend_code", { code: code });
+
+    if (error) {
+        console.error(error);
+        showMessage("検索に失敗しました。");
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        showMessage("該当するユーザーが見つかりません。");
+        return;
+    }
+
+    const person = data[0];
+
+    const existing = friendships.find(f =>
+        (f.requester_id === currentUser.id &&
+         f.addressee_id === person.id) ||
+        (f.addressee_id === currentUser.id &&
+         f.requester_id === person.id)
+    );
+
+    if (existing) {
+        showMessage(
+            existing.status === "accepted"
+                ? "すでに友達です。"
+                : "すでに友達申請があります。"
+        );
+        return;
+    }
+
+    result.innerHTML = `
+        <div class="friend">
+            <div class="friend-info">
+                <div class="icon">
+                    ${person.avatar_url
+                        ? `<img src="${escapeHTML(person.avatar_url)}" alt="プロフィール画像">`
+                        : "👤"}
+                </div>
+                <div class="friend-name">
+                    ${escapeHTML(person.username || "ユーザー")}
+                </div>
+            </div>
+            <button onclick="sendRequest('${person.id}')">
+                友達申請
+            </button>
+        </div>
+    `;
+}
+
+async function sendRequest(friendId) {
+    const { error } = await supabaseClient
+        .from("friendships")
+        .insert({
+            requester_id: currentUser.id,
+            addressee_id: friendId,
+            status: "pending"
+        });
+
+    if (error) {
+        console.error(error);
+        showMessage("申請に失敗しました。");
+        return;
+    }
+
+    showMessage("友達申請を送りました。");
+    document.getElementById("searchResult").innerHTML = "";
+
+    await loadFriendships();
+}
+
+async function loadFriendships() {
+    const { data, error } = await supabaseClient
+        .from("friendships")
+        .select("*")
+        .or(
+            `requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`
+        );
+
+    if (error) {
+        console.error(error);
+        showMessage("友達情報を読み込めませんでした。");
+        return;
+    }
+
+    friendships = data || [];
+
+    await showIncoming();
+    await showOutgoing();
+    await showFriends();
+}
+
+async function getProfiles(ids) {
+    if (ids.length === 0) return [];
+
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("id, username, avatar_url")
+        .in("id", ids);
+
+    if (error) {
+        console.error(error);
+        return [];
+    }
+
+    return data || [];
+}
+
+async function showIncoming() {
+    const list = document.getElementById("incomingList");
+
+    const requests = friendships.filter(f =>
+        f.status === "pending" &&
+        f.addressee_id === currentUser.id
+    );
+
+    if (requests.length === 0) {
+        list.innerHTML = '<p class="empty">届いた申請はありません。</p>';
+        return;
+    }
+
+    const profiles = await getProfiles(
+        requests.map(f => f.requester_id)
+    );
+
+    list.innerHTML = requests.map(f => {
+        const person = profiles.find(p => p.id === f.requester_id);
+
+        return `
+            <div class="friend">
+                <div class="friend-info">
+                    <div class="icon">
+                        ${person?.avatar_url
+                            ? `<img src="${escapeHTML(person.avatar_url)}" alt="プロフィール画像">`
+                            : "👤"}
+                    </div>
+                    <div class="friend-name">
+                        ${escapeHTML(person?.username || "ユーザー")}
+                    </div>
+                </div>
+                <button onclick="acceptRequest('${f.id}')">
+                    承認
+                </button>
+                <button class="reject" onclick="rejectRequest('${f.id}')">
+                    拒否
+                </button>
+            </div>
+        `;
+    }).join("");
+}
+
+async function showOutgoing() {
+    const list = document.getElementById("outgoingList");
+
+    const requests = friendships.filter(f =>
+        f.status === "pending" &&
+        f.requester_id === currentUser.id
+    );
+
+    if (requests.length === 0) {
+        list.innerHTML = '<p class="empty">送った申請はありません。</p>';
+        return;
+    }
+
+    const profiles = await getProfiles(
+        requests.map(f => f.addressee_id)
+    );
+
+    list.innerHTML = requests.map(f => {
+        const person = profiles.find(p => p.id === f.addressee_id);
+
+        return `
+            <div class="friend">
+                <div class="friend-info">
+                    <div class="icon">
+                        ${person?.avatar_url
+                            ? `<img src="${escapeHTML(person.avatar_url)}" alt="プロフィール画像">`
+                            : "👤"}
+                    </div>
+                    <div class="friend-name">
+                        ${escapeHTML(person?.username || "ユーザー")}
+                    </div>
+                </div>
+                <span class="note">承認待ち</span>
+            </div>
+        `;
+    }).join("");
+}
+
+async function showFriends() {
+    const list = document.getElementById("friendList");
+
+    const accepted = friendships.filter(f =>
+        f.status === "accepted"
+    );
+
+    if (accepted.length === 0) {
+        list.innerHTML = '<p class="empty">友達はまだいません。</p>';
+        localStorage.setItem("friends", "[]");
+        return;
+    }
+
+    const friendIds = accepted.map(f =>
+        f.requester_id === currentUser.id
+            ? f.addressee_id
+            : f.requester_id
+    );
+
+    const profiles = await getProfiles(friendIds);
+
+    const saved = JSON.parse(
+        localStorage.getItem("friends") || "[]"
+    );
+
+    const friends = profiles.map(person => {
+        const old = saved.find(f => f.id === person.id);
+
+        return {
+            id: person.id,
+            name: person.username || "ユーザー",
+            avatar_url: person.avatar_url || "",
+            selected: old ? old.selected : true
+        };
+    });
+
+    localStorage.setItem("friends", JSON.stringify(friends));
+
+    list.innerHTML = friends.map(friend => `
+        <div class="friend">
+            <div class="friend-info">
+                <div class="icon">
+                    ${friend.avatar_url
+                        ? `<img src="${escapeHTML(friend.avatar_url)}" alt="プロフィール画像">`
+                        : "👤"}
+                </div>
+                <div class="friend-name">
+                    ${escapeHTML(friend.name)}
+                </div>
+            </div>
+
+            <label>
+                <input
+                    type="checkbox"
+                    ${friend.selected ? "checked" : ""}
+                    onchange="changeSelected('${friend.id}', this.checked)"
+                    style="width:auto;"
+                >
+                ホームに表示する
+            </label>
+
+            <button class="delete"
+                onclick="deleteFriend('${friend.id}')">
+                削除
+            </button>
+        </div>
+    `).join("");
+}
+
+async function acceptRequest(id) {
+    const { error } = await supabaseClient
+        .from("friendships")
+        .update({ status: "accepted" })
+        .eq("id", id)
+        .eq("addressee_id", currentUser.id);
+
+    if (error) {
+        console.error(error);
+        showMessage("承認に失敗しました。");
+        return;
+    }
+
+    showMessage("友達申請を承認しました。");
+    await loadFriendships();
+}
+
+async function rejectRequest(id) {
+    if (!confirm("この申請を拒否しますか？")) return;
+
+    const { error } = await supabaseClient
+        .from("friendships")
+        .delete()
+        .eq("id", id)
+        .eq("addressee_id", currentUser.id);
+
+    if (error) {
+        console.error(error);
+        showMessage("拒否に失敗しました。");
+        return;
+    }
+
+    await loadFriendships();
+}
+
+async function deleteFriend(friendId) {
+    if (!confirm("この友達を削除しますか？")) return;
+
+    const { error } = await supabaseClient
+        .from("friendships")
+        .delete()
+        .or(
+            `and(requester_id.eq.${currentUser.id},addressee_id.eq.${friendId}),and(requester_id.eq.${friendId},addressee_id.eq.${currentUser.id})`
+        );
+
+    if (error) {
+        console.error(error);
+        showMessage("削除に失敗しました。");
+        return;
+    }
+
+    await loadFriendships();
+}
+
+function changeSelected(id, checked) {
+    const friends = JSON.parse(
+        localStorage.getItem("friends") || "[]"
+    );
+
+    const friend = friends.find(f => f.id === id);
+
+    if (friend) {
+        friend.selected = checked;
+        localStorage.setItem("friends", JSON.stringify(friends));
+    }
+}
+
+function escapeHTML(text) {
+    return String(text).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+initialize();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniLog | ホーム</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #18181f;
+    padding: 30px 20px;
+    border-right: 1px solid #30303a;
+    z-index: 5;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    margin-bottom: 50px;
+}
+
+.logo span { color: #a78bfa; }
+
+.menu {
+    display: block;
+    padding: 14px;
+    margin-bottom: 10px;
+    color: #aaa;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.menu:hover {
+    background: #252530;
+    color: white;
+}
+
+.menu.active {
+    background: #30264a;
+    color: white;
+}
+
+.logout {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.logout:hover { background: #252530; }
+
+.main {
+    margin-left: 220px;
+    padding: 40px;
+    max-width: 1500px;
+}
+
+h1 {
+    font-size: 30px;
+    margin-top: 0;
+}
+
+.subtitle {
+    color: #888;
+    margin-bottom: 40px;
+}
+
+.section { margin-bottom: 55px; }
+
+.section-title {
+    font-size: 21px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #333;
+    letter-spacing: 1px;
+}
+
+.card-container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: linear-gradient(145deg, #20202a, #18181f);
+    border: 1px solid #30303a;
+    border-radius: 14px;
+    padding: 16px;
+    width: 260px;
+    transition: 0.25s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: #8b6cf6;
+    box-shadow: 0 8px 25px #0005;
+}
+
+.clickable { cursor: pointer; }
+
+.poster {
+    height: 250px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #252530;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    font-size: 13px;
+}
+
+.poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.label {
+    color: #999;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.anime-title {
+    font-size: 17px;
+    font-weight: bold;
+    line-height: 1.5;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+
+.rating {
+    color: #f5c86b;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.favorite-card {
+    border-color: #94712e;
+    background: linear-gradient(145deg, #332818, #18181f);
+}
+
+.favorite-card:hover {
+    border-color: #e5c46a;
+    box-shadow: 0 8px 25px #d5a64222;
+}
+
+.favorite-label {
+    color: #f5d47b;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.friend-name {
+    color: #c4b5fd;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.friend-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #7565e8;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.friend-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.friend-empty {
+    color: #888;
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 15px 0;
+}
+
+.friend-card-label { margin-top: 20px; }
+
+.season-info {
+    color: #a78bfa;
+    font-size: 14px;
+    margin-top: -10px;
+    margin-bottom: 20px;
+}
+
+.season-select {
+    background: #20202a;
+    color: white;
+    border: 1px solid #6550a0;
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 15px;
+    margin-bottom: 22px;
+    cursor: pointer;
+    outline: none;
+}
+
+.season-select:focus {
+    border-color: #a78bfa;
+}
+
+.more-button {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    margin: 25px auto 0;
+    padding: 13px;
+    background: #30264a;
+    color: white;
+    border: 1px solid #6550a0;
+    border-radius: 9px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.more-button:hover {
+    background: #49366e;
+}
+
+.hidden-anime {
+    display: none;
+}
+
+.hidden-anime.show {
+    display: flex;
+}
+
+@media(max-width: 700px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 15px;
+    }
+
+    .logo { margin-bottom: 20px; }
+
+    .menu {
+        display: inline-block;
+        padding: 10px;
+        margin: 3px;
+    }
+
+    .logout {
+        width: auto;
+        padding: 10px;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 25px 15px;
+    }
+
+    .card {
+        width: calc(50% - 10px);
+        min-width: 140px;
+    }
+
+    .poster { height: 190px; }
+}
+
+@media(max-width: 400px) {
+    .card { width: 100%; }
+}
+</style>
+
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">Ani<span>Log</span></div>
+
+<a href="index.html" class="menu active">ホーム</a>
+<a href="profile.html" class="menu">マイページ</a>
+<a href="search.html" class="menu">アニメ検索</a>
+<a href="records.html" class="menu">視聴記録</a>
+<a href="ranking.html" class="menu">ランキング</a>
+<a href="friends.html" class="menu">友達</a>
+<a href="tier.html" class="menu">Tier表作成</a>
+
+<button class="menu logout" onclick="logout()">ログアウト</button>
+
+</aside>
+
+<div class="main">
+
+<h1>ホーム</h1>
+<p class="subtitle">あなたと友達のアニメ記録</p>
+
+<section class="section">
+    <h2 class="section-title">MY ANIME</h2>
+
+<div class="card-container">
+
+    <div class="card clickable" onclick="openLatestAnime()">
+        <div class="label">最後に見たアニメ</div>
+        <div class="poster" id="poster1">読み込み中...</div>
+        <div class="anime-title" id="latestTitle">読み込み中...</div>
+        <div class="label" id="latestStatus"></div>
+        <div class="rating" id="latestRating"></div>
+    </div>
+
+    <div class="card favorite-card clickable" onclick="openFavoriteAnime()">
+        <div class="label">一番好きなアニメ 👑</div>
+        <div class="poster" id="poster2">読み込み中...</div>
+        <div class="anime-title" id="favoriteTitle">読み込み中...</div>
+        <div class="favorite-label">HALL OF FAME</div>
+    </div>
+
+</div>
+
+</section>
+
+<section class="section">
+    <h2 class="section-title">✨ おすすめアニメ</h2>
+
+<p class="season-info">
+    あなたの視聴記録やお気に入り作品のジャンルを参考に選んでいます。
+</p>
+
+<div class="card-container" id="recommendedAnime">
+    <p class="friend-empty">おすすめ作品を読み込み中...</p>
+</div>
+
+</section>
+
+<section class="section">
+    <h2 class="section-title">📺 アニメシーズン</h2>
+
+<p class="season-info">
+    見たい放送時期を選択してください。
+</p>
+
+<select class="season-select" id="seasonSelect" onchange="changeSeason()">
+</select>
+
+<div class="card-container" id="seasonAnime">
+    <p class="friend-empty">アニメを読み込み中...</p>
+</div>
+
+<div class="card-container hidden-anime" id="seasonMoreAnime"></div>
+
+<button
+    class="more-button"
+    id="seasonMoreButton"
+    onclick="toggleSeasonMore()"
+    style="display:none;">
+    もっと見る ▼
+</button>
+
+</section>
+
+<section class="section">
+    <h2 class="section-title">👑 友達の高評価アニメ</h2>
+    <p class="season-info">友達が評価8.0以上を付けた作品です。</p>
+    <div class="card-container" id="friendHighRatedAnime">
+        <p class="friend-empty">友達の評価を読み込み中...</p>
+    </div>
+</section>
+
+<section class="section">
+    <h2 class="section-title">MY FRIENDS</h2>
+
+<div class="card-container" id="friendCards">
+    <p class="friend-empty">友達を読み込み中...</p>
+</div>
+
+</section>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://qbxplvthzkaubyljynrl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3T_Io16mrv62OuA1K_03nA_Am8d0sjS";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const ANILIST_URL = "https://graphql.anilist.co";
+
+let latestAnimeId = null;
+let favoriteAnimeId = null;
+let currentUser = null;
+
+function escapeHTML(text) {
+    return String(text || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+async function anilistQuery(query, variables = {}) {
+    const response = await fetch(ANILIST_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+        },
+        body: JSON.stringify({ query, variables })
+    });
+
+    if (!response.ok) {
+        throw new Error("AniListの取得に失敗しました。");
+    }
+
+    const result = await response.json();
+
+    if (result.errors) {
+        throw new Error("AniListでエラーが発生しました。");
+    }
+
+    return result.data;
+}
+
+// ジャンルを日本語に変換
+function translateGenres(genres) {
+    const genreNames = {
+        "Action": "アクション",
+        "Adventure": "冒険",
+        "Comedy": "コメディ",
+        "Drama": "ドラマ",
+        "Fantasy": "ファンタジー",
+        "Horror": "ホラー",
+        "Mystery": "ミステリー",
+        "Romance": "恋愛",
+        "Sci-Fi": "SF",
+        "Slice of Life": "日常",
+        "Sports": "スポーツ",
+        "Supernatural": "超自然",
+        "Thriller": "スリラー",
+        "Psychological": "心理",
+        "Mecha": "ロボット",
+        "Music": "音楽",
+        "Mahou Shoujo": "魔法少女",
+        "Ecchi": "お色気"
+    };
+
+    return (genres || [])
+        .map(genre => genreNames[genre] || genre)
+        .join(" / ");
+}
+
+function openLatestAnime() {
+    if (latestAnimeId) {
+        location.href = "detail.html?id=" + latestAnimeId;
+    }
+}
+
+function openFavoriteAnime() {
+    if (favoriteAnimeId) {
+        location.href = "detail.html?id=" + favoriteAnimeId;
+    }
+}
+
+async function loadFavoriteAnime() {
+    const title = document.getElementById("favoriteTitle");
+    const poster = document.getElementById("poster2");
+
+    const { data, error } = await supabaseClient
+        .from("favorite_tiers")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .eq("tier", "hall")
+        .limit(1)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        title.textContent = "読み込みエラー";
+        poster.textContent = "取得できません";
+        return;
+    }
+
+    if (!data) {
+        title.textContent = "殿堂に作品がありません";
+        poster.textContent = "未登録";
+        return;
+    }
+
+    title.textContent = data.title;
+    favoriteAnimeId = data.anime_id;
+
+    if (data.image) {
+        poster.innerHTML =
+            `<img src="${escapeHTML(data.image)}" alt="アニメ画像">`;
+    } else {
+        poster.textContent = "画像なし";
+    }
+}
+async function loadLatestAnime() {
+    const title = document.getElementById("latestTitle");
+    const poster = document.getElementById("poster1");
+    const statusText = document.getElementById("latestStatus");
+    const ratingText = document.getElementById("latestRating");
+
+    const { data, error } = await supabaseClient
+        .from("anime_records")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        title.textContent = "読み込みエラー";
+        poster.textContent = "取得できません";
+        return;
+    }
+
+    if (!data) {
+        title.textContent = "まだ記録がありません";
+        poster.textContent = "未登録";
+        statusText.textContent = "";
+        ratingText.textContent = "";
+        return;
+    }
+
+    title.textContent = data.title;
+    latestAnimeId = data.anime_id;
+    statusText.textContent = data.status || "未登録";
+
+    ratingText.textContent =
+        data.rating ? "★ " + data.rating + " / 10" : "未評価";
+
+    if (data.image) {
+        poster.innerHTML =
+            `<img src="${escapeHTML(data.image)}" alt="アニメ画像">`;
+    } else {
+        poster.textContent = "画像なし";
+    }
+}
+
+// おすすめアニメ
+async function loadRecommendedAnime() {
+    const container = document.getElementById("recommendedAnime");
+
+    try {
+        const { data: records, error: recordError } = await supabaseClient
+            .from("anime_records")
+            .select("anime_id, rating, status")
+            .eq("user_id", currentUser.id);
+
+        if (recordError) throw recordError;
+
+        const { data: favorites, error: favoriteError } = await supabaseClient
+            .from("favorite_tiers")
+            .select("anime_id")
+            .eq("user_id", currentUser.id);
+
+        if (favoriteError) throw favoriteError;
+
+        const allRecords = [
+            ...(records || []),
+            ...(favorites || [])
+        ];
+
+        const animeIds = [
+            ...new Set(
+                allRecords
+                    .map(item => Number(item.anime_id))
+                    .filter(id => id > 0)
+            )
+        ];
+
+        if (animeIds.length === 0) {
+            container.innerHTML = `
+                <p class="friend-empty">
+                    まずはアニメを登録すると、おすすめ作品が表示されます。
+                </p>
+            `;
+            return;
+        }
+
+        const genreQuery = `
+            query ($ids: [Int]) {
+                Page(page: 1, perPage: 50) {
+                    media(id_in: $ids, type: ANIME) {
+                        genres
+                    }
+                }
+            }
+        `;
+
+        const genreData = await anilistQuery(genreQuery, {
+            ids: animeIds.slice(0, 50)
+        });
+
+        const genreCount = {};
+
+        genreData.Page.media.forEach(anime => {
+            (anime.genres || []).forEach(genre => {
+                genreCount[genre] = (genreCount[genre] || 0) + 1;
+            });
+        });
+
+        const genres = Object.entries(genreCount)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 2)
+            .map(item => item[0]);
+
+        if (genres.length === 0) {
+            container.innerHTML = `
+                <p class="friend-empty">
+                    おすすめ作品を見つけられませんでした。
+                </p>
+            `;
+            return;
+        }
+
+        const recommendationQuery = `
+            query ($genres: [String]) {
+                Page(page: 1, perPage: 30) {
+                    media(
+                        type: ANIME
+                        genre_in: $genres
+                        sort: POPULARITY_DESC
+                        isAdult: false
+                    ) {
+                        id
+                        title {
+                            native
+                            romaji
+                            english
+                        }
+                        coverImage {
+                            large
+                        }
+                        genres
+                        averageScore
+                    }
+                }
+            }
+        `;
+
+        const recommendationData = await anilistQuery(
+            recommendationQuery,
+            { genres }
+        );
+
+        const registeredIds = new Set(animeIds);
+
+        const recommendations = recommendationData.Page.media
+            .filter(anime => !registeredIds.has(anime.id))
+            .slice(0, 6);
+
+        if (recommendations.length === 0) {
+            container.innerHTML = `
+                <p class="friend-empty">
+                    新しいおすすめ作品が見つかりませんでした。
+                </p>
+            `;
+            return;
+        }
+
+        container.innerHTML = recommendations.map(anime => {
+            const title =
+                anime.title.native ||
+                anime.title.romaji ||
+                anime.title.english ||
+                "タイトルなし";
+
+            return `
+                <div class="card clickable"
+                     onclick="openAnime(${anime.id})">
+
+                    <div class="poster">
+                        <img src="${escapeHTML(anime.coverImage.large)}"
+                             alt="アニメ画像">
+                    </div>
+
+                    <div class="anime-title">
+                        ${escapeHTML(title)}
+                    </div>
+
+                    <div class="label">
+                        ${escapeHTML(translateGenres(anime.genres))}
+                    </div>
+
+                    <div class="rating">
+                        ${anime.averageScore
+                            ? "★ " + (anime.averageScore / 10).toFixed(1) + " / 10"
+                            : "評価情報なし"}
+                    </div>
+
+                </div>
+            `;
+        }).join("");
+
+    } catch (error) {
+        console.error(error);
+
+        container.innerHTML = `
+            <p class="friend-empty">
+                おすすめ作品を読み込めませんでした。
+            </p>
+        `;
+    }
+}
+
+// シーズン選択肢を作成
+function setupSeasonSelect() {
+    const select = document.getElementById("seasonSelect");
+
+    const seasons = [
+        { name: "冬", value: "WINTER" },
+        { name: "春", value: "SPRING" },
+        { name: "夏", value: "SUMMER" },
+        { name: "秋", value: "FALL" }
+    ];
+
+    for (let year = 2026; year >= 2010; year--) {
+        seasons.forEach(season => {
+            const option = document.createElement("option");
+
+            option.value = year + "_" + season.value;
+            option.textContent = year + "年" + season.name + "アニメ";
+
+            select.appendChild(option);
+        });
+    }
+
+    select.value = "2026_FALL";
+}
+
+// 選択したシーズンに切り替える
+function changeSeason() {
+    const value = document.getElementById("seasonSelect").value;
+    const [year, season] = value.split("_");
+
+    loadSeasonAnime(season, Number(year));
+}
+
+// もっと見るボタン
+function toggleSeasonMore() {
+    const moreContainer = document.getElementById("seasonMoreAnime");
+    const button = document.getElementById("seasonMoreButton");
+
+    moreContainer.classList.toggle("show");
+
+    if (moreContainer.classList.contains("show")) {
+        button.textContent = "閉じる ▲";
+    } else {
+        button.textContent = "もっと見る ▼";
+    }
+}
+// 選択したシーズンのアニメを取得
+async function loadSeasonAnime(season, year) {
+    const container = document.getElementById("seasonAnime");
+    const moreContainer = document.getElementById("seasonMoreAnime");
+    const moreButton = document.getElementById("seasonMoreButton");
+
+    container.innerHTML = `
+        <p class="friend-empty">アニメを読み込み中...</p>
+    `;
+
+    moreContainer.innerHTML = "";
+    moreContainer.classList.remove("show");
+    moreButton.style.display = "none";
+    moreButton.textContent = "もっと見る ▼";
+
+    const query = `
+        query ($season: MediaSeason, $year: Int) {
+            Page(page: 1, perPage: 50) {
+                media(
+                    type: ANIME
+                    season: $season
+                    seasonYear: $year
+                    sort: POPULARITY_DESC
+                    isAdult: false
+                ) {
+                    id
+                    title {
+                        native
+                        romaji
+                        english
+                    }
+                    coverImage {
+                        large
+                    }
+                    genres
+                    averageScore
+                    episodes
+                }
+            }
+        }
+    `;
+
+    try {
+        const data = await anilistQuery(query, {
+            season: season,
+            year: year
+        });
+
+        const animeList = data.Page.media;
+
+        if (!animeList || animeList.length === 0) {
+            container.innerHTML = `
+                <p class="friend-empty">
+                    このシーズンの作品は見つかりませんでした。
+                </p>
+            `;
+            return;
+        }
+
+        function createAnimeCard(anime) {
+            const title =
+                anime.title.native ||
+                anime.title.romaji ||
+                anime.title.english ||
+                "タイトルなし";
+
+            return `
+                <div class="card clickable"
+                     onclick="openAnime(${anime.id})">
+
+                    <div class="poster">
+                        <img src="${escapeHTML(anime.coverImage.large)}"
+                             alt="アニメ画像">
+                    </div>
+
+                    <div class="anime-title">
+                        ${escapeHTML(title)}
+                    </div>
+
+                    <div class="label">
+                        ${escapeHTML(translateGenres(anime.genres))}
+                    </div>
+
+                    <div class="rating">
+                        ${anime.averageScore
+                            ? "★ " + (anime.averageScore / 10).toFixed(1) + " / 10"
+                            : "評価情報なし"}
+                    </div>
+
+                    <div class="label">
+                        話数：${anime.episodes || "未定"}
+                    </div>
+
+                </div>
+            `;
+        }
+
+        const firstSix = animeList.slice(0, 6);
+
+        container.innerHTML = firstSix
+            .map(anime => createAnimeCard(anime))
+            .join("");
+
+        const remaining = animeList.slice(6);
+
+        if (remaining.length > 0) {
+            moreContainer.innerHTML = remaining
+                .map(anime => createAnimeCard(anime))
+                .join("");
+
+            moreButton.style.display = "block";
+        }
+
+    } catch (error) {
+        console.error(error);
+
+        container.innerHTML = `
+            <p class="friend-empty">
+                アニメを読み込めませんでした。
+            </p>
+        `;
+
+        moreContainer.innerHTML = "";
+        moreButton.style.display = "none";
+    }
+}
+
+function openAnime(id) {
+    if (id) {
+        location.href = "detail.html?id=" + id;
+    }
+}
+
+// 友達をホームに表示
+async function loadFriends() {
+    const container = document.getElementById("friendCards");
+
+    container.innerHTML = `
+        <p class="friend-empty">友達を読み込み中...</p>
+    `;
+
+    const { data: friendships, error } = await supabaseClient
+        .from("friendships")
+        .select("*")
+        .eq("status", "accepted")
+        .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+
+    if (error) {
+        console.error(error);
+        container.innerHTML = `
+            <p class="friend-empty">友達の読み込みに失敗しました。</p>
+        `;
+        return;
+    }
+
+    if (!friendships || friendships.length === 0) {
+        container.innerHTML = `
+            <p class="friend-empty">友達がまだいません。</p>
+        `;
+        return;
+    }
+
+    const friendIds = friendships.map(friend =>
+        friend.requester_id === currentUser.id
+            ? friend.addressee_id
+            : friend.requester_id
+    );
+
+    container.innerHTML = "";
+
+    for (const friendId of friendIds) {
+        const { data: profile } = await supabaseClient
+            .from("profiles")
+            .select("username, avatar_url")
+            .eq("id", friendId)
+            .maybeSingle();
+
+        const { data: record } = await supabaseClient
+            .from("anime_records")
+            .select("*")
+            .eq("user_id", friendId)
+            .order("updated_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        const { data: favorite } = await supabaseClient
+            .from("favorite_tiers")
+            .select("*")
+            .eq("user_id", friendId)
+            .eq("tier", "hall")
+            .limit(1)
+            .maybeSingle();
+
+        const card = document.createElement("div");
+        card.className = "card clickable";
+
+        card.onclick = () => {
+            location.href =
+                "friend_profile.html?id=" +
+                encodeURIComponent(friendId);
+        };
+
+        card.innerHTML = `
+            <div class="friend-name">
+                <div class="friend-avatar">
+                    ${profile?.avatar_url
+                        ? `<img src="${escapeHTML(profile.avatar_url)}"
+                            alt="プロフィール画像">`
+                        : "👤"}
+                </div>
+
+                ${escapeHTML(profile?.username || "ユーザー")}
+            </div>
+
+            <div class="label">最後に見たアニメ</div>
+
+            <div class="poster">
+                ${record?.image
+                    ? `<img src="${escapeHTML(record.image)}"
+                        alt="アニメ画像">`
+                    : "まだ記録がありません"}
+            </div>
+
+            <div class="anime-title">
+                ${escapeHTML(record?.title || "未登録")}
+            </div>
+
+            <div class="label">
+                ${escapeHTML(record?.status || "")}
+            </div>
+
+            <div class="label friend-card-label">
+                一番好きなアニメ 👑
+            </div>
+
+            <div class="poster">
+                ${favorite?.image
+                    ? `<img src="${escapeHTML(favorite.image)}"
+                        alt="アニメ画像">`
+                    : "殿堂作品は未登録です"}
+            </div>
+
+            <div class="anime-title">
+                ${escapeHTML(favorite?.title || "未登録")}
+            </div>
+        `;
+
+        container.appendChild(card);
+    }
+}
+// ログアウト
+async function logout() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("ログアウトに失敗しました。");
+        console.error(error);
+        return;
+    }
+
+    location.href = "login.html";
+}
+
+// 友達の高評価アニメ
+async function loadFriendHighRatedAnime() {
+    const container = document.getElementById("friendHighRatedAnime");
+
+    try {
+        const { data: friendships, error: friendshipError } = await supabaseClient
+            .from("friendships")
+            .select("requester_id, addressee_id")
+            .eq("status", "accepted")
+            .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+
+        if (friendshipError) throw friendshipError;
+
+        if (!friendships || friendships.length === 0) {
+            container.innerHTML = '<p class="friend-empty">友達がまだいません。</p>';
+            return;
+        }
+
+        const friendIds = friendships.map(friend =>
+            friend.requester_id === currentUser.id
+                ? friend.addressee_id
+                : friend.requester_id
+        );
+
+        const highRated = [];
+
+        for (const friendId of friendIds) {
+            const [{ data: profile, error: profileError }, { data: records, error: recordError }] =
+                await Promise.all([
+                    supabaseClient
+                        .from("profiles")
+                        .select("username")
+                        .eq("id", friendId)
+                        .maybeSingle(),
+                    supabaseClient
+                        .from("anime_records")
+                        .select("anime_id, title, image, rating")
+                        .eq("user_id", friendId)
+                        .gte("rating", 8)
+                ]);
+
+            if (profileError) throw profileError;
+            if (recordError) throw recordError;
+
+            (records || []).forEach(record => {
+                highRated.push({
+                    ...record,
+                    friendName: profile?.username || "友達"
+                });
+            });
+        }
+
+        highRated.sort((a, b) => Number(b.rating) - Number(a.rating));
+
+        if (highRated.length === 0) {
+            container.innerHTML = '<p class="friend-empty">評価8.0以上の作品はまだありません。</p>';
+            return;
+        }
+
+        container.innerHTML = highRated.slice(0, 6).map(anime => `
+            <div class="card clickable" onclick="openAnime(${Number(anime.anime_id)})">
+                <div class="poster">
+                    ${anime.image
+                        ? `<img src="${escapeHTML(anime.image)}" alt="アニメ画像">`
+                        : "画像なし"}
+                </div>
+                <div class="anime-title">${escapeHTML(anime.title || "タイトルなし")}</div>
+                <div class="rating">★ ${Number(anime.rating).toFixed(1)} / 10</div>
+                <div class="label">評価した友達：${escapeHTML(anime.friendName)}</div>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        console.error(error);
+        container.innerHTML = '<p class="friend-empty">友達の評価を読み込めませんでした。</p>';
+    }
+}
+
+// 初期読み込み
+async function initializeHome() {
+    const { data: { user }, error } =
+        await supabaseClient.auth.getUser();
+
+    if (error || !user) {
+        location.href = "login.html";
+        return;
+    }
+
+    currentUser = user;
+
+    setupSeasonSelect();
+
+    await Promise.all([
+        loadFavoriteAnime(),
+        loadLatestAnime(),
+        loadFriends(),
+        loadRecommendedAnime(),
+        loadSeasonAnime("FALL", 2026),
+        loadFriendHighRatedAnime()
+    ]);
+}
+
+initializeHome();
+</script>
+
+</body>
+</html>

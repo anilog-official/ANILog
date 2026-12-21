@@ -520,18 +520,21 @@ input {
     float: right;
 }
 
+.bottom-menu {
+    display: none;
+}
+
 @media (max-width: 700px) {
     .sidebar {
-        width: 160px;
-        padding: 20px 10px;
+        display: none;
     }
 
     .main {
-        margin-left: 160px;
+        margin-left: 0;
     }
 
     main {
-        padding: 25px 12px;
+        padding: 25px 12px 100px;
     }
 
     .tier-hall,
@@ -559,6 +562,39 @@ input {
 
     .record-cards {
         grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    }
+
+    .bottom-menu {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 72px;
+        background: #18181f;
+        border-top: 1px solid #393943;
+        z-index: 50;
+        justify-content: space-around;
+        align-items: center;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-menu a {
+        flex: 1;
+        text-align: center;
+        text-decoration: none;
+        color: #aaa;
+        font-size: 11px;
+    }
+
+    .bottom-menu a span {
+        display: block;
+        font-size: 22px;
+        margin-bottom: 3px;
+    }
+
+    .bottom-menu a.active {
+        color: #a78bfa;
     }
 }
 </style>
@@ -688,6 +724,31 @@ input {
 </main>
 </div>
 
+<nav class="bottom-menu">
+    <a href="index.html">
+        <span>⌂</span>ホーム
+    </a>
+
+    <a href="friends.html">
+        <span>♧</span>友達
+    </a>
+
+    <a href="index.html#seasonSelect">
+        <span>▦</span>シーズン
+    </a>
+
+    <a href="ranking.html">
+        <span>▥</span>ランキング
+    </a>
+
+    <a href="records.html">
+        <span>◷</span>視聴記録
+    </a>
+
+    <a href="profile.html" class="active">
+        <span>♙</span>マイページ
+    </a>
+</nav>
 <div class="modal" id="modal">
     <div class="modal-box">
         <button class="close" onclick="closeSearch()">閉じる</button>

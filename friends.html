@@ -1,11 +1,9 @@
 <!DOCTYPE html>
-
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AniLog | 友達</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -35,9 +33,7 @@ body {
     margin-bottom: 50px;
 }
 
-.logo span {
-    color: #a78bfa;
-}
+.logo span { color: #a78bfa; }
 
 .menu {
     display: block;
@@ -58,14 +54,12 @@ body {
     color: white;
 }
 
-.main {
-    margin-left: 220px;
-}
+.main { margin-left: 220px; }
 
 main {
     max-width: 850px;
     margin: 40px auto;
-    padding: 0 20px;
+    padding: 0 20px 100px;
 }
 
 h2 {
@@ -174,28 +168,56 @@ button:hover { opacity: 0.8; }
     margin-top: 12px;
 }
 
-@media (max-width: 700px) {
-    .sidebar {
-        width: 100%;
-        height: auto;
-        position: relative;
-    }
-
-    .logo {
-        margin-bottom: 20px;
-    }
-
-    .main {
-        margin-left: 0;
-    }
+/* スマホ用下部メニュー */
+.bottom-menu {
+    display: none;
 }
 
-@media (max-width: 500px) {
+@media (max-width: 700px) {
+    .sidebar { display: none; }
+
+    .main { margin-left: 0; }
+
+    main {
+        margin: 25px auto;
+        padding: 0 15px 100px;
+    }
+
     .add-area { flex-direction: column; }
     .friend { flex-wrap: wrap; }
+
+    .bottom-menu {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 72px;
+        background: #18181f;
+        border-top: 1px solid #393943;
+        z-index: 50;
+        justify-content: space-around;
+        align-items: center;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-menu a {
+        flex: 1;
+        text-align: center;
+        text-decoration: none;
+        color: #aaa;
+        font-size: 11px;
+    }
+
+    .bottom-menu a span {
+        display: block;
+        font-size: 22px;
+        margin-bottom: 3px;
+    }
+
+    .bottom-menu a.active { color: #a78bfa; }
 }
 </style>
-
 </head>
 
 <body>
@@ -203,26 +225,34 @@ button:hover { opacity: 0.8; }
 <div class="sidebar">
     <div class="logo">Ani<span>Log</span></div>
 
-<a href="index.html" class="menu">ホーム</a>
-<a href="profile.html" class="menu">マイページ</a>
-<a href="search.html" class="menu">アニメ検索</a>
-<a href="ranking.html" class="menu">ランキング</a>
-<a href="friends.html" class="menu active">友達</a>
-<a href="tier.html" class="menu">Tier表作成</a>
+    <a href="index.html" class="menu">ホーム</a>
+    <a href="profile.html" class="menu">マイページ</a>
+    <a href="search.html" class="menu">アニメ検索</a>
+    <a href="ranking.html" class="menu">ランキング</a>
+    <a href="friends.html" class="menu active">友達</a>
+    <a href="tier.html" class="menu">Tier表作成</a>
 
-<button class="menu" onclick="logout()" style="
-    width:100%;
-    text-align:left;
-    background:transparent;
-    border:none;
-    font-size:16px;
-    cursor:pointer;
-">ログアウト</button>
-
+    <button class="menu" onclick="logout()" style="
+        width:100%;
+        text-align:left;
+        background:transparent;
+        border:none;
+        font-size:16px;
+        cursor:pointer;
+    ">ログアウト</button>
 </div>
 
-<div class="main">
+<!-- スマホ用下部メニュー -->
+<nav class="bottom-menu">
+    <a href="index.html"><span>⌂</span>ホーム</a>
+    <a href="friends.html" class="active"><span>♧</span>友達</a>
+    <a href="index.html#seasonSelect"><span>▦</span>シーズン</a>
+    <a href="ranking.html"><span>▥</span>ランキング</a>
+    <a href="records.html"><span>◷</span>視聴記録</a>
+    <a href="profile.html"><span>♙</span>マイページ</a>
+</nav>
 
+<div class="main">
 <main>
 
 <h1>友達</h1>
@@ -271,7 +301,6 @@ button:hover { opacity: 0.8; }
 </p>
 
 </main>
-
 </div>
 
 <script>

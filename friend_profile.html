@@ -362,6 +362,42 @@ h2 {
 .delete-friend-button:hover {
     background: #3a252b;
 }
+/* Tier表コメント */
+.friend-tier-card textarea {
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.friend-tier-card button {
+    padding: 8px 14px;
+    margin-top: 8px;
+    background: #a78bfa;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.friend-tier-card button:hover {
+    opacity: 0.8;
+}
+.sidebar .logout {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 10px;
+    background: transparent;
+    color: #aaa;
+    border: none;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 16px;
+}
+
+.sidebar .logout:hover {
+    background: #252530;
+    color: white;
+}
 </style>
 
 </head>
@@ -378,7 +414,8 @@ h2 {
 <a href="friends.html" class="menu active">友達</a>
 <a href="tier.html" class="menu">Tier表作成</a>
 
-<button class="logout" onclick="logout()">ログアウト</button>
+<button class="menu logout" onclick="logout()">ログアウト</button>
+
 </aside>
 
 <!-- スマホ用下部メニュー -->
@@ -790,7 +827,6 @@ async function loadFriendTierTables() {
         await supabaseClient.auth.getUser();
 
     for (const table of tables) {
-
         const { data: items, error: itemError } = await supabaseClient
             .from("tier_items")
             .select("*")
@@ -829,7 +865,7 @@ async function loadFriendTierTables() {
 
         section.innerHTML = html;
 
-        // いいね情報を取得
+        // いいね機能
         const { data: likes, error: likeError } = await supabaseClient
             .from("tier_table_likes")
             .select("user_id")
@@ -856,7 +892,6 @@ async function loadFriendTierTables() {
         count.textContent = ` ${likeList.length} いいね`;
 
         likeButton.onclick = async () => {
-
             if (!user) {
                 alert("ログインしてください。");
                 return;
@@ -873,7 +908,6 @@ async function loadFriendTierTables() {
                     alert("いいねの取り消しに失敗しました。");
                     return;
                 }
-
             } else {
                 const { error } = await supabaseClient
                     .from("tier_table_likes")
@@ -893,6 +927,164 @@ async function loadFriendTierTables() {
 
         likeArea.append(likeButton, count);
         section.appendChild(likeArea);
+
+        // コメント機能
+        const commentArea = document.createElement("div");
+        commentArea.style.marginTop = "20px";
+
+        const commentTitle = document.createElement("h4");
+        commentTitle.textContent = "コメント";
+        commentArea.appendChild(commentTitle);
+
+        const { data: comments, error: commentError } = await supabaseClient
+            .from("tier_table_comments")
+            .select("*")
+            .eq("tier_table_id", table.id)
+            .order("created_at", { ascending: true });
+
+        if (commentError) {
+            console.error(commentError);
+            continue;
+        }
+
+      for (const comment of (comments || [])) {
+
+    // 投稿者のプロフィールを取得
+    const { data: profile } = await supabaseClient
+        .from("profiles")
+        .select("username, avatar_url")
+        .eq("id", comment.user_id)
+        .maybeSingle();
+
+    const row = document.createElement("div");
+
+    row.style.padding = "12px";
+    row.style.borderBottom = "1px solid #30303a";
+
+    // 投稿者情報
+    const userArea = document.createElement("div");
+
+    userArea.style.display = "flex";
+    userArea.style.alignItems = "center";
+    userArea.style.gap = "10px";
+    userArea.style.marginBottom = "8px";
+    userArea.style.cursor = "pointer";
+
+    const avatar = document.createElement("img");
+
+    avatar.src = profile?.avatar_url || "";
+    avatar.alt = "プロフィール画像";
+
+    avatar.style.width = "36px";
+    avatar.style.height = "36px";
+    avatar.style.borderRadius = "50%";
+    avatar.style.objectFit = "cover";
+    avatar.style.background = "#292932";
+
+    if (!profile?.avatar_url) {
+        avatar.style.display = "none";
+    }
+
+    const username = document.createElement("span");
+
+    username.textContent = profile?.username || "ユーザー";
+    username.style.fontWeight = "bold";
+
+    userArea.append(avatar, username);
+
+    // プロフィールへ移動
+userArea.onclick = () => {
+    if (comment.user_id === user.id) {
+        location.href = "profile.html";
+    } else {
+        location.href =
+            "friend_profile.html?id=" +
+            encodeURIComponent(comment.user_id);
+    }
+};
+
+    // コメント本文
+    const text = document.createElement("p");
+
+    text.textContent = comment.comment;
+    text.style.margin = "0";
+
+    row.append(userArea, text);
+
+    // 自分のコメントだけ削除可能
+    if (user && comment.user_id === user.id) {
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "削除";
+
+        deleteButton.onclick = async () => {
+            const { error } = await supabaseClient
+                .from("tier_table_comments")
+                .delete()
+                .eq("id", comment.id);
+
+            if (error) {
+                alert("コメントを削除できませんでした。");
+                return;
+            }
+
+            await loadFriendTierTables();
+        };
+
+        row.appendChild(deleteButton);
+    }
+
+    commentArea.appendChild(row);
+}
+
+        const input = document.createElement("textarea");
+        input.placeholder = "コメントを入力（500文字以内）";
+        input.maxLength = 500;
+        input.style.width = "100%";
+        input.style.marginTop = "10px";
+        input.style.padding = "10px";
+        input.style.boxSizing = "border-box";
+        input.style.background = "#18181f";
+        input.style.color = "white";
+        input.style.border = "1px solid #444";
+        input.style.borderRadius = "8px";
+
+        const postButton = document.createElement("button");
+        postButton.textContent = "コメントする";
+
+        postButton.onclick = async () => {
+            if (!user) {
+                alert("ログインしてください。");
+                return;
+            }
+
+            const value = input.value.trim();
+
+            if (!value) {
+                alert("コメントを入力してください。");
+                return;
+            }
+
+            const { error } = await supabaseClient
+                .from("tier_table_comments")
+                .insert({
+                    tier_table_id: table.id,
+                    user_id: user.id,
+                    comment: value
+                });
+
+            if (error) {
+                console.error(error);
+                alert("コメントの投稿に失敗しました。");
+                return;
+            }
+
+            await loadFriendTierTables();
+        };
+
+        commentArea.append(input, postButton);
+        section.appendChild(commentArea);
 
         container.appendChild(section);
     }

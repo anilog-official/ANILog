@@ -376,6 +376,7 @@ h2 {
 <a href="records.html" class="menu">視聴記録</a>
 <a href="ranking.html" class="menu">ランキング</a>
 <a href="friends.html" class="menu active">友達</a>
+<a href="tier.html" class="menu">Tier表作成</a>
 
 <button class="logout" onclick="logout()">ログアウト</button>
 </aside>
@@ -762,14 +763,11 @@ async function loadProfile() {
 
 // 友達の公開Tier表を読み込む
 async function loadFriendTierTables() {
-const container = document.getElementById("friendTierTables");
+    const container = document.getElementById("friendTierTables");
 
-if (!container) {
-    console.error("friendTierTables が見つかりません");
-    return;
-}
+    if (!container) return;
 
-container.innerHTML = "";
+    container.innerHTML = "";
 
     const { data: tables, error } = await supabaseClient
         .from("tier_tables")
@@ -788,7 +786,11 @@ container.innerHTML = "";
         return;
     }
 
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
     for (const table of tables) {
+
         const { data: items, error: itemError } = await supabaseClient
             .from("tier_items")
             .select("*")
@@ -826,6 +828,72 @@ container.innerHTML = "";
         });
 
         section.innerHTML = html;
+
+        // いいね情報を取得
+        const { data: likes, error: likeError } = await supabaseClient
+            .from("tier_table_likes")
+            .select("user_id")
+            .eq("tier_table_id", table.id);
+
+        if (likeError) {
+            console.error(likeError);
+            continue;
+        }
+
+        const likeList = likes || [];
+        const liked = likeList.some(
+            item => item.user_id === user?.id
+        );
+
+        const likeArea = document.createElement("div");
+        likeArea.style.marginTop = "15px";
+
+        const likeButton = document.createElement("button");
+        likeButton.textContent = liked ? "♥ いいね済み" : "♡ いいね";
+        likeButton.style.background = liked ? "#a78bfa" : "#292932";
+
+        const count = document.createElement("span");
+        count.textContent = ` ${likeList.length} いいね`;
+
+        likeButton.onclick = async () => {
+
+            if (!user) {
+                alert("ログインしてください。");
+                return;
+            }
+
+            if (liked) {
+                const { error } = await supabaseClient
+                    .from("tier_table_likes")
+                    .delete()
+                    .eq("tier_table_id", table.id)
+                    .eq("user_id", user.id);
+
+                if (error) {
+                    alert("いいねの取り消しに失敗しました。");
+                    return;
+                }
+
+            } else {
+                const { error } = await supabaseClient
+                    .from("tier_table_likes")
+                    .insert({
+                        tier_table_id: table.id,
+                        user_id: user.id
+                    });
+
+                if (error) {
+                    alert("いいねに失敗しました。");
+                    return;
+                }
+            }
+
+            await loadFriendTierTables();
+        };
+
+        likeArea.append(likeButton, count);
+        section.appendChild(likeArea);
+
         container.appendChild(section);
     }
 }

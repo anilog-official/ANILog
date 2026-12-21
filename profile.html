@@ -630,6 +630,19 @@ input {
 
 <div class="profile">
     <div class="username" id="profileUsername">読み込み中...</div>
+    <div style="margin-top:15px; max-width:400px;">
+    <input
+        type="text"
+        id="usernameInput"
+        maxlength="20"
+        placeholder="新しいユーザー名"
+        style="width:100%; padding:12px; background:#1b1b24; border:1px solid #444; border-radius:8px; color:white; box-sizing:border-box;"
+    >
+
+    <button onclick="saveUsername()" style="margin-top:10px;">
+        ユーザー名を変更
+    </button>
+</div>
 
 <p class="subtitle">自分だけのアニメコレクション</p>
 
@@ -798,7 +811,38 @@ let favorites = {
     four: [],
     seven: []
 };
+async function saveUsername() {
+    const username = document
+        .getElementById("usernameInput")
+        .value.trim();
 
+    if (!username) {
+        alert("ユーザー名を入力してください。");
+        return;
+    }
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) {
+        alert("ログインしてください。");
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("profiles")
+        .update({ username: username })
+        .eq("id", user.id);
+
+    if (error) {
+        alert("変更に失敗しました：" + error.message);
+        return;
+    }
+
+    document.getElementById("profileUsername").textContent = username;
+
+    alert("ユーザー名を変更しました。");
+}
 async function loadUsername() {
     const { data: { user } } =
         await supabaseClient.auth.getUser();
@@ -821,6 +865,8 @@ async function loadUsername() {
 
     document.getElementById("profileUsername").textContent =
         data?.username || "ユーザー";
+        document.getElementById("usernameInput").value =
+    data?.username || "";
 }
 
 async function loadBio() {

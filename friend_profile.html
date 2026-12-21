@@ -349,6 +349,19 @@ h2 {
     font-size: 12px;
     line-height: 1.4;
 }
+.delete-friend-button {
+    margin-top: 20px;
+    padding: 10px 18px;
+    background: #292536;
+    color: #e87979;
+    border: 1px solid #a83b3b;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.delete-friend-button:hover {
+    background: #3a252b;
+}
 </style>
 
 </head>
@@ -403,7 +416,9 @@ h2 {
     <p class="info">友達のプロフィール</p>
 </div>
 </div>
-
+<button class="delete-friend-button" onclick="deleteThisFriend()">
+    友達を削除
+</button>
 <div id="friendBio">
     自己紹介を読み込み中...
 </div>
@@ -522,6 +537,38 @@ function openAnime(id) {
 async function logout() {
     await supabaseClient.auth.signOut();
     location.href = "login.html";
+    async function deleteThisFriend() {
+    const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        alert("ログインしてください。");
+        location.href = "login.html";
+        return;
+    }
+
+    const confirmed = confirm(
+        "この友達を削除しますか？\n削除すると、お互いの友達一覧から表示されなくなります。"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await supabaseClient
+        .from("friendships")
+        .delete()
+        .or(
+            `and(requester_id.eq.${user.id},addressee_id.eq.${friendId}),and(requester_id.eq.${friendId},addressee_id.eq.${user.id})`
+        );
+
+    if (error) {
+        console.error(error);
+        alert("友達の削除に失敗しました。");
+        return;
+    }
+
+    alert("友達を削除しました。");
+    location.href = "friends.html";
+}
 }
 
 async function loadProfile() {

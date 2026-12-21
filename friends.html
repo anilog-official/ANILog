@@ -254,15 +254,64 @@ button:hover { opacity: 0.8; }
 </div>
 
 <!-- スマホ用下部メニュー -->
-<nav class="bottom-menu">
-    <a href="index.html"><span>⌂</span>ホーム</a>
-    <a href="friends.html" class="active"><span>♧</span>友達</a>
-    <a href="index.html#seasonSelect"><span>▦</span>シーズン</a>
-    <a href="ranking.html"><span>▥</span>ランキング</a>
-    <a href="records.html"><span>◷</span>視聴記録</a>
-    <a href="profile.html"><span>♙</span>マイページ</a>
-</nav>
+.bottom-menu a {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    text-decoration: none;
+    color: #aaa;
+    font-size: 9px;
+    white-space: nowrap;
+}
 
+.bottom-menu a span {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 3px;
+}
+
+.bottom-menu a.active {
+    color: #a78bfa;
+}
+
+<nav class="bottom-menu">
+
+    <a href="index.html">
+        <span>⌂</span>
+        ホーム
+    </a>
+
+    <a href="search.html">
+        <span>⌕</span>
+        アニメ検索
+    </a>
+
+    <a href="friends.html" class="active">
+        <span>♧</span>
+        友達
+    </a>
+
+    <a href="index.html#seasonSelect">
+        <span>▦</span>
+        シーズン
+    </a>
+
+    <a href="ranking.html">
+        <span>▥</span>
+        ランキング
+    </a>
+
+    <a href="records.html">
+        <span>◷</span>
+        視聴記録
+    </a>
+
+    <a href="profile.html">
+        <span>♙</span>
+        マイページ
+    </a>
+
+</nav>
 <div class="main">
 <main>
 

@@ -21,19 +21,21 @@ body {
 
 /* 左側メニュー */
 .sidebar {
-    width: 210px;
+    width: 220px;
     height: 100vh;
-    background: #18181f;
     position: fixed;
     top: 0;
     left: 0;
-    padding: 25px 15px;
+    background: #18181f;
+    padding: 30px 20px;
+    border-right: 1px solid #30303a;
+    z-index: 5;
 }
 
 .logo {
-    font-size: 25px;
+    font-size: 27px;
     font-weight: bold;
-    margin-bottom: 35px;
+    margin-bottom: 50px;
 }
 
 .logo span {
@@ -42,11 +44,12 @@ body {
 
 .menu {
     display: block;
-    color: #ccc;
-    text-decoration: none;
-    padding: 13px;
+    padding: 14px;
+    margin-bottom: 10px;
+    color: #aaa;
     border-radius: 8px;
-    margin-bottom: 5px;
+    text-decoration: none;
+    font-size: 16px;
 }
 
 .menu:hover {
@@ -364,6 +367,26 @@ select {
         color: #a78bfa;
     }
 }
+.sidebar .logout {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 10px;
+    background: transparent;
+    color: #aaa;
+    border: none;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 16px;
+}
+
+.sidebar .logout:hover {
+    background: #252530;
+    color: white;
+    font-family: Arial, sans-serif;
+font-size: 16px;
+line-height: normal;
+}
 </style>
 </head>
 
@@ -374,13 +397,15 @@ select {
 
     <div class="logo">Ani<span>Log</span></div>
 
-    <a href="index.html" class="menu">ホーム</a>
-    <a href="profile.html" class="menu">マイページ</a>
-    <a href="search.html" class="menu">アニメ検索</a>
-    <a href="records.html" class="menu">視聴記録</a>
-    <a href="ranking.html" class="menu">ランキング</a>
-    <a href="friends.html" class="menu">友達</a>
-    <a href="tier.html" class="menu active">Tier表作成</a>
+   <a href="index.html" class="menu">ホーム</a>
+<a href="profile.html" class="menu">マイページ</a>
+<a href="search.html" class="menu">アニメ検索</a>
+<a href="records.html" class="menu">視聴記録</a>
+<a href="ranking.html" class="menu">ランキング</a>
+<a href="friends.html" class="menu">友達</a>
+<a href="tier.html" class="menu active">Tier表作成</a>
+<button class="menu logout" onclick="logout()">ログアウト</button>
+
 
 </div>
 

@@ -217,6 +217,17 @@ button:hover { opacity: 0.8; }
 
     .bottom-menu a.active { color: #a78bfa; }
 }
+
+.detail-button {
+    display: inline-block;
+    padding: 8px 18px;
+    background: #a78bfa;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
 </style>
 </head>
 
@@ -608,11 +619,16 @@ async function showFriends() {
     list.innerHTML = friends.map(friend => `
         <div class="friend">
             <div class="friend-info">
-                <div class="icon">
-                    ${friend.avatar_url
-                        ? `<img src="${escapeHTML(friend.avatar_url)}" alt="プロフィール画像">`
-                        : "👤"}
-                </div>
+                <a href="friend_profile.html?id=${encodeURIComponent(friend.id)}"
+   class="icon"
+   title="プロフィールを見る"
+   style="text-decoration:none; color:white; cursor:pointer;">
+
+    ${friend.avatar_url
+        ? `<img src="${escapeHTML(friend.avatar_url)}" alt="プロフィール画像">`
+        : "👤"}
+
+</a>
                 <div class="friend-name">
                     ${escapeHTML(friend.name)}
                 </div>
@@ -628,10 +644,10 @@ async function showFriends() {
                 ホームに表示する
             </label>
 
-            <button class="delete"
-                onclick="deleteFriend('${friend.id}')">
-                削除
-            </button>
+           <a href="friend_profile.html?id=${encodeURIComponent(friend.id)}"
+   class="detail-button">
+    詳細
+</a>
         </div>
     `).join("");
 }

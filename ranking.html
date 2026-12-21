@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -20,6 +19,7 @@ body {
     font-family: Arial, sans-serif;
 }
 
+/* 左側メニュー */
 .sidebar {
     width: 220px;
     height: 100vh;
@@ -60,6 +60,7 @@ body {
     color: white;
 }
 
+/* メイン画面 */
 .main {
     margin-left: 220px;
 }
@@ -174,26 +175,23 @@ select {
     margin-top: 30px;
 }
 
-@media(max-width:700px) {
+/* スマホ用下部メニュー */
+.bottom-menu {
+    display: none;
+}
+
+@media (max-width: 700px) {
+
     .sidebar {
-        width: 100%;
-        height: auto;
-        position: relative;
-        padding: 20px;
-    }
-
-    .logo {
-        margin-bottom: 20px;
-    }
-
-    .menu {
-        display: inline-block;
-        padding: 10px;
-        margin-bottom: 5px;
+        display: none;
     }
 
     .main {
         margin-left: 0;
+    }
+
+    main {
+        padding: 25px 15px 100px;
     }
 
     .item {
@@ -210,6 +208,48 @@ select {
         width: 70px;
         height: 100px;
     }
+
+    .ranking-tabs {
+        gap: 7px;
+    }
+
+    .tab {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .bottom-menu {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 72px;
+        background: #18181f;
+        border-top: 1px solid #393943;
+        z-index: 50;
+        justify-content: space-around;
+        align-items: center;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-menu a {
+        flex: 1;
+        text-align: center;
+        text-decoration: none;
+        color: #aaa;
+        font-size: 11px;
+    }
+
+    .bottom-menu a span {
+        display: block;
+        font-size: 22px;
+        margin-bottom: 3px;
+    }
+
+    .bottom-menu a.active {
+        color: #a78bfa;
+    }
 }
 </style>
 
@@ -217,61 +257,78 @@ select {
 
 <body>
 
+<!-- 左側メニュー -->
 <div class="sidebar">
 
-<div class="logo">Ani<span>Log</span></div>
+    <div class="logo">Ani<span>Log</span></div>
 
-<a href="index.html" class="menu">ホーム</a>
-<a href="profile.html" class="menu">マイページ</a>
-<a href="search.html" class="menu">アニメ検索</a>
-<a href="records.html" class="menu">視聴記録</a>
-<a href="ranking.html" class="menu active">ランキング</a>
-<a href="friends.html" class="menu">友達</a>
-<a href="tier.html" class="menu">Tier表作成</a>
+    <a href="index.html" class="menu">ホーム</a>
+    <a href="profile.html" class="menu">マイページ</a>
+    <a href="search.html" class="menu">アニメ検索</a>
+    <a href="records.html" class="menu">視聴記録</a>
+    <a href="ranking.html" class="menu active">ランキング</a>
+    <a href="friends.html" class="menu">友達</a>
+    <a href="tier.html" class="menu">Tier表作成</a>
 
-<button class="menu" onclick="logout()" style="
-    width:100%;
-    text-align:left;
-    background:transparent;
-    border:none;
-    font-size:16px;
-    cursor:pointer;
-">ログアウト</button>
+    <button class="menu" onclick="logout()" style="
+        width:100%;
+        text-align:left;
+        background:transparent;
+        border:none;
+        font-size:16px;
+        cursor:pointer;
+    ">ログアウト</button>
 
 </div>
 
+<!-- スマホ用下部メニュー -->
+<nav class="bottom-menu">
+    <a href="index.html"><span>⌂</span>ホーム</a>
+    <a href="friends.html"><span>♧</span>友達</a>
+    <a href="index.html#seasonSelect"><span>▦</span>シーズン</a>
+    <a href="ranking.html" class="active"><span>▥</span>ランキング</a>
+    <a href="records.html"><span>◷</span>視聴記録</a>
+    <a href="profile.html"><span>♙</span>マイページ</a>
+</nav>
+
+<!-- メイン画面 -->
 <div class="main">
 
 <main>
 
-<h1>アニメランキング</h1>
+    <h1>アニメランキング</h1>
 
-<p class="subtitle" id="rankingSubtitle">
-    自分が評価したアニメのランキング
-</p>
+    <p class="subtitle" id="rankingSubtitle">
+        自分が評価したアニメのランキング
+    </p>
 
-<div class="ranking-tabs">
-    <button class="tab active" id="myTab" onclick="showMyRanking()">
-        自分のランキング
-    </button>
+    <div class="ranking-tabs">
 
-    <button class="tab" id="friendTab" onclick="showFriendRanking()">
-        友達のランキング
-    </button>
-</div>
+        <button class="tab active" id="myTab" onclick="showMyRanking()">
+            自分のランキング
+        </button>
 
-<div id="friendSelectArea" class="friend-select" style="display:none;">
-    <label for="friendSelect">ランキングを見る友達</label>
-    <select id="friendSelect" onchange="loadFriendRanking()">
-        <option value="">友達を選択してください</option>
-    </select>
-</div>
+        <button class="tab" id="friendTab" onclick="showFriendRanking()">
+            友達のランキング
+        </button>
 
-<div id="count" class="subtitle"></div>
+    </div>
 
-<div id="ranking" class="ranking-list"></div>
+    <div id="friendSelectArea" class="friend-select" style="display:none;">
 
-<p id="empty" class="empty"></p>
+        <label for="friendSelect">ランキングを見る友達</label>
+
+        <select id="friendSelect" onchange="loadFriendRanking()">
+            <option value="">友達を選択してください</option>
+        </select>
+
+    </div>
+
+    <div id="count" class="subtitle"></div>
+
+    <div id="ranking" class="ranking-list"></div>
+
+    <p id="empty" class="empty"></p>
 
 </main>
 
@@ -291,6 +348,7 @@ const supabaseClient = window.supabase.createClient(
 let currentUser = null;
 let friends = [];
 
+
 // ログアウト
 async function logout() {
 
@@ -304,6 +362,7 @@ async function logout() {
 
     location.href = "login.html";
 }
+
 
 // ランキングを画面に表示
 function displayRanking(list) {
@@ -363,6 +422,7 @@ function displayRanking(list) {
     });
 }
 
+
 // 自分のランキング
 async function loadMyRanking() {
 
@@ -387,6 +447,7 @@ async function loadMyRanking() {
 
     displayRanking(list);
 }
+
 
 // 友達一覧を取得
 async function loadFriends() {
@@ -440,6 +501,7 @@ async function loadFriends() {
     });
 }
 
+
 // 自分のランキングを表示
 function showMyRanking() {
 
@@ -450,6 +512,7 @@ function showMyRanking() {
 
     loadMyRanking();
 }
+
 
 // 友達のランキング画面を表示
 function showFriendRanking() {
@@ -464,11 +527,13 @@ function showFriendRanking() {
 
     document.getElementById("ranking").innerHTML = "";
     document.getElementById("count").textContent = "";
+
     document.getElementById("empty").textContent =
         friends.length === 0
         ? "まだ友達が登録されていません。"
         : "友達を選択してください。";
 }
+
 
 // 選択した友達のランキングを取得
 async function loadFriendRanking() {
@@ -511,6 +576,7 @@ async function loadFriendRanking() {
 
     displayRanking(list);
 }
+
 
 // 初期表示
 async function initialize() {

@@ -227,32 +227,68 @@ button:hover { background: #7656df; }
     margin: 20px 0;
 }
 
+.bottom-menu {
+    display: none;
+}
+
 @media(max-width: 700px) {
     .sidebar {
-        width: 100%;
-        height: auto;
-        position: relative;
-        padding: 15px;
+        display: none;
     }
 
-    .logo { margin-bottom: 15px; }
-
-    .menu {
-        display: inline-block;
-        padding: 10px;
-        margin: 3px;
+    .main {
+        margin-left: 0;
     }
 
-    .main { margin-left: 0; }
-
-    main { padding: 25px 15px; }
+    main {
+        padding: 25px 15px 100px;
+    }
 
     .grid {
         grid-template-columns: repeat(auto-fill,minmax(135px,1fr));
         gap: 12px;
     }
 
-    .card img { height: 190px; }
+    .card img {
+        height: 190px;
+    }
+
+    .search-box {
+        flex-direction: column;
+    }
+
+    .bottom-menu {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 72px;
+        background: #18181f;
+        border-top: 1px solid #393943;
+        z-index: 50;
+        justify-content: space-around;
+        align-items: center;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-menu a {
+        flex: 1;
+        text-align: center;
+        text-decoration: none;
+        color: #aaa;
+        font-size: 11px;
+    }
+
+    .bottom-menu a span {
+        display: block;
+        font-size: 22px;
+        margin-bottom: 3px;
+    }
+
+    .bottom-menu a.active {
+        color: #a78bfa;
+    }
 }
 </style>
 
@@ -275,6 +311,26 @@ button:hover { background: #7656df; }
 
 </div>
 
+<nav class="bottom-menu">
+    <a href="index.html">
+        <span>⌂</span>ホーム
+    </a>
+    <a href="friends.html">
+        <span>♧</span>友達
+    </a>
+    <a href="index.html#seasonSelect">
+        <span>▦</span>シーズン
+    </a>
+    <a href="ranking.html">
+        <span>▥</span>ランキング
+    </a>
+    <a href="records.html">
+        <span>◷</span>視聴記録
+    </a>
+    <a href="profile.html">
+        <span>♙</span>マイページ
+    </a>
+</nav>
 <div class="main">
 <main>
 

@@ -182,6 +182,48 @@ button.active { background: #8b6cf6; }
 
     main { padding: 25px 15px; }
 }
+.bottom-menu {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .bottom-menu {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 65px;
+        background: #18181f;
+        border-top: 1px solid #30303a;
+        justify-content: space-around;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .bottom-menu a {
+        flex: 1;
+        text-align: center;
+        text-decoration: none;
+        color: #aaa;
+        font-size: 9px;
+        white-space: nowrap;
+    }
+
+    .bottom-menu a span {
+        display: block;
+        font-size: 20px;
+        margin-bottom: 3px;
+    }
+
+    .bottom-menu a.active {
+        color: #a78bfa;
+    }
+
+    body {
+        padding-bottom: 75px;
+    }
+}
 </style>
 
 </head>
@@ -809,6 +851,14 @@ async function registerFavorite() {
 
 loadAnime();
 
+<nav class="bottom-menu">
+    <a href="index.html"><span>⌂</span>ホーム</a>
+    <a href="search.html" class="active"><span>⌕</span>検索</a>
+    <a href="friends.html"><span>♧</span>友達</a>
+    <a href="ranking.html"><span>★</span>ランキング</a>
+    <a href="records.html"><span>▤</span>記録</a>
+    <a href="profile.html"><span>●</span>マイページ</a>
+</nav>
 </script>
 
 </body>

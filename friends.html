@@ -658,20 +658,23 @@ async function showFriends() {
 
     const profiles = await getProfiles(friendIds);
 
-    const saved = JSON.parse(
-        localStorage.getItem("friends") || "[]"
+   const friends = profiles.map(person => {
+    const friendship = accepted.find(f =>
+        f.requester_id === person.id ||
+        f.addressee_id === person.id
     );
 
-    const friends = profiles.map(person => {
-        const old = saved.find(f => f.id === person.id);
+    const selected = friendship.requester_id === currentUser.id
+        ? friendship.requester_show_on_home !== false
+        : friendship.addressee_show_on_home !== false;
 
-        return {
-            id: person.id,
-            name: person.username || "ユーザー",
-            avatar_url: person.avatar_url || "",
-            selected: old ? old.selected : true
-        };
-    });
+    return {
+        id: person.id,
+        name: person.username || "ユーザー",
+        avatar_url: person.avatar_url || "",
+        selected: selected
+    };
+});
 
     localStorage.setItem("friends", JSON.stringify(friends));
 
@@ -765,27 +768,30 @@ async function deleteFriend(friendId) {
     await loadFriendships();
 }
 
-function changeSelected(id, checked) {
-    const friends = JSON.parse(
-        localStorage.getItem("friends") || "[]"
+async function changeSelected(id, checked) {
+    const friend = friendships.find(f =>
+        f.requester_id === id || f.addressee_id === id
     );
 
-    const friend = friends.find(f => f.id === id);
+    if (!friend) return;
 
-    if (friend) {
-        friend.selected = checked;
-        localStorage.setItem("friends", JSON.stringify(friends));
+    const column = friend.requester_id === currentUser.id
+        ? "requester_show_on_home"
+        : "addressee_show_on_home";
+
+    const { error } = await supabaseClient
+        .from("friendships")
+        .update({ [column]: checked })
+        .eq("id", friend.id);
+
+    if (error) {
+        console.error(error);
+        showMessage("ホーム表示設定の保存に失敗しました。");
+        await loadFriendships();
+        return;
     }
-}
 
-function escapeHTML(text) {
-    return String(text).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[char]);
+    await loadFriendships();
 }
 
 initialize();

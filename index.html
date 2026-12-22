@@ -1028,7 +1028,15 @@ async function loadFriends() {
         return;
     }
 
-    const friendIds = friendships.map(friend =>
+  const friendIds = friendships
+    .filter(friend => {
+        if (friend.requester_id === currentUser.id) {
+            return friend.requester_show_on_home !== false;
+        } else {
+            return friend.addressee_show_on_home !== false;
+        }
+    })
+    .map(friend =>
         friend.requester_id === currentUser.id
             ? friend.addressee_id
             : friend.requester_id

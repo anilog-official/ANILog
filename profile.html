@@ -716,21 +716,25 @@ input {
 <div class="record-group">
     <h3>🔖 気になるリスト</h3>
     <div class="record-cards" id="profileInterested"></div>
+<button class="more-button" onclick="showMore('profileInterested')">もっと見る</button>
 </div>
 
 <div class="record-group">
     <h3>🏆 履修済み</h3>
-    <div class="record-cards" id="profileCompleted"></div>
+   <div class="record-cards" id="profileCompleted"></div>
+<button class="more-button" onclick="showMore('profileCompleted')">もっと見る</button>
 </div>
 
 <div class="record-group">
     <h3>📅 履修予定</h3>
-    <div class="record-cards" id="profilePlanned"></div>
+  <div class="record-cards" id="profilePlanned"></div>
+<button class="more-button" onclick="showMore('profilePlanned')">もっと見る</button>
 </div>
 
 <div class="record-group">
     <h3>⏸ 途中切り</h3>
-    <div class="record-cards" id="profileDropped"></div>
+   <div class="record-cards" id="profileDropped"></div>
+<button class="more-button" onclick="showMore('profileDropped')">もっと見る</button>
 </div>
 
 </section>
@@ -1332,26 +1336,54 @@ async function loadProfileRecords() {
             return;
         }
 
-        records.forEach(anime => {
+   const displayLimit = 10;
 
-            const card = document.createElement("div");
-            card.className = "record-card";
+records.forEach((anime, index) => {
 
-            const img = document.createElement("img");
-            img.src = anime.image;
-            img.alt = anime.title;
+    const card = document.createElement("div");
+    card.className = "record-card";
 
-            const title = document.createElement("p");
-            title.textContent = anime.title;
+    if (index >= displayLimit) {
+        card.style.display = "none";
+        card.classList.add("hidden-record");
+    }
 
-            card.append(img, title);
+    const img = document.createElement("img");
+    img.src = anime.image;
+    img.alt = anime.title;
 
-            card.onclick = () => {
-                location.href = "detail.html?id=" + anime.anime_id;
-            };
+    const title = document.createElement("p");
+    title.textContent = anime.title;
 
-            container.appendChild(card);
+    card.append(img, title);
+
+    card.onclick = () => {
+        location.href = "detail.html?id=" + anime.anime_id;
+    };
+
+    container.appendChild(card);
+});
+
+if (records.length > 10) {
+    const button = document.createElement("button");
+    button.className = "more-button";
+    button.textContent = "もっと見る";
+
+    button.onclick = () => {
+        const hiddenCards = container.querySelectorAll(".hidden-record");
+
+        Array.from(hiddenCards).slice(0, 10).forEach(card => {
+            card.style.display = "";
+            card.classList.remove("hidden-record");
         });
+
+        if (!container.querySelector(".hidden-record")) {
+            button.remove();
+        }
+    };
+
+    container.after(button);
+}
     });
 }
 

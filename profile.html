@@ -1160,6 +1160,7 @@ async function searchAnime() {
                     }
                     coverImage {
                         large
+                        isAdult
                     }
                 }
             }
@@ -1185,7 +1186,9 @@ async function searchAnime() {
             throw new Error("検索に失敗しました");
         }
 
-        const results = data.data.Page.media;
+        const results = data.data.Page.media.filter(
+    anime => anime.isAdult !== true
+);
 
         document.getElementById("message").textContent =
             results.length + "作品が見つかりました。";

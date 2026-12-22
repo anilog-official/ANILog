@@ -529,6 +529,7 @@ async function searchAnime() {
                         large
                     }
                     seasonYear
+                    isAdult
                 }
             }
         }
@@ -536,7 +537,10 @@ async function searchAnime() {
 
     try {
         const data = await fetchAnime(query, { search: keyword });
-        const animeList = data.data.Page.media;
+
+      const animeList = data.data.Page.media.filter(
+    anime => anime.isAdult !== true
+);
 
         message.textContent = animeList.length
             ? animeList.length + "件の作品が見つかりました。"

@@ -255,6 +255,262 @@ select {
         color: #a78bfa;
     }
 }
+.panel {
+    margin-top: 25px;
+    padding: 20px;
+    background: #1b1b24;
+    border: 1px solid #353541;
+    border-radius: 12px;
+}
+
+.panel h2 {
+    margin-top: 0;
+}
+
+#animeSearch {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px;
+    background: #101014;
+    color: white;
+    border: 1px solid #554477;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.panel button,
+#searchResults button {
+    padding: 11px 18px;
+    background: #30264a;
+    color: white;
+    border: 1px solid #a78bfa;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.search-result {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px;
+    margin-top: 12px;
+    background: #252530;
+    border-radius: 8px;
+}
+
+.search-result img {
+    width: 65px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.search-result div {
+    flex: 1;
+}
+/* ランキング評価欄 */
+#ranking input[type="number"] {
+    background: #101014;
+    color: white;
+    border: 1px solid #a78bfa;
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 14px;
+}
+
+/* ランキング内のボタン */
+#ranking button {
+    background: #302447;
+    color: white;
+    border: 1px solid #a78bfa;
+    border-radius: 7px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+#ranking button:hover {
+    background: #493467;
+}
+
+/* 削除ボタン */
+#ranking button:last-child {
+    margin-left: 6px;
+}
+/* ランキングカードの調整 */
+#ranking .item {
+    padding: 20px;
+    gap: 20px;
+    border-radius: 14px;
+}
+
+#ranking .item img {
+    width: 90px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+#ranking .info {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+#ranking .info h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+#ranking .score {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#ranking input[type="number"],
+#ranking button {
+    box-sizing: border-box;
+    height: 36px;
+}
+
+@media (max-width: 600px) {
+    #ranking .item img {
+        width: 65px;
+        height: 90px;
+    }
+
+    #ranking .item {
+        gap: 10px;
+        padding: 12px;
+    }
+}
+#ranking .info button {
+    width: fit-content;
+    min-width: 110px;
+    align-self: flex-start;
+}
+
+#ranking .info input {
+    width: 90px !important;
+}
+
+#ranking .item > div:last-child button {
+    width: auto;
+    min-width: 55px;
+}
+/* 削除ボタン */
+#ranking button:nth-child(2) {
+    background: #7f1d1d;
+    border: 1px solid #ef4444;
+    color: white;
+}
+
+#ranking button:nth-child(2):hover {
+    background: #b91c1c;
+}
+/* 検索結果カード */
+.search-result {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    margin-top: 12px;
+    background: #24232e;
+    border: 1px solid #393344;
+    border-radius: 12px;
+}
+
+/* 検索結果の画像 */
+.search-result img {
+    width: 65px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+/* 検索結果の作品名 */
+.search-result h3 {
+    margin: 0 0 12px;
+    font-size: 17px;
+}
+
+/* 登録ボタン */
+.search-result button {
+    background: #302447;
+    color: white;
+    border: 1px solid #a78bfa;
+    border-radius: 7px;
+    padding: 9px 15px;
+    cursor: pointer;
+}
+
+.search-result button:hover {
+    background: #493467;
+}
+#animeSearch {
+    background: #101014 !important;
+    color: white !important;
+    border: 1px solid #a78bfa !important;
+}
+
+#animeSearch::placeholder {
+    color: #888;
+}
+/* 上位3位 */
+#ranking .rank.gold {
+    color: #ffd700;
+    font-weight: bold;
+    text-shadow: 0 0 10px #ffd700;
+}
+
+#ranking .rank.silver {
+    color: #c0c0c0;
+    font-weight: bold;
+    text-shadow: 0 0 8px #c0c0c0;
+}
+
+#ranking .rank.bronze {
+    color: #cd7f32;
+    font-weight: bold;
+    text-shadow: 0 0 8px #cd7f32;
+}
+
+/* 評価5.0の虹色 */
+#ranking .rainbow-score {
+    background: linear-gradient(
+        90deg,
+        #ff4d4d,
+        #ffae42,
+        #fff34d,
+        #55db75,
+        #4da6ff,
+        #b76cff,
+        #ff4d9d
+    );
+    background-size: 200% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    font-weight: bold;
+    animation: rainbowMove 3s linear infinite;
+}
+
+@keyframes rainbowMove {
+    to {
+        background-position: 200% center;
+    }
+}
+/* ドラッグ中の移動先 */
+#ranking .item.drag-over {
+    border: 2px solid #a78bfa;
+    background: #302447;
+    box-shadow: 0 0 12px rgba(167, 139, 250, 0.5);
+    transition: 0.15s;
+}
+
+/* ドラッグ中のカード */
+#ranking .item.dragging {
+    opacity: 0.4;
+}
 </style>
 
 </head>
@@ -330,12 +586,11 @@ select {
 
     <h1>アニメランキング</h1>
 
-    <p class="subtitle" id="rankingSubtitle">
-        自分が評価したアニメのランキング
-    </p>
+   <p class="subtitle" id="rankingSubtitle">
+    シーズンをまとめた作品ごとのランキング
+</p>
 
     <div class="ranking-tabs">
-
         <button class="tab active" id="myTab" onclick="showMyRanking()">
             自分のランキング
         </button>
@@ -343,9 +598,29 @@ select {
         <button class="tab" id="friendTab" onclick="showFriendRanking()">
             友達のランキング
         </button>
+    </div>
+
+    <!-- 自分のランキング登録 -->
+    <div id="myRankingArea">
+
+        <section class="panel">
+            <h2>作品を検索して登録</h2>
+
+            <input
+                type="text"
+                id="animeSearch"
+                placeholder="アニメ名を入力"
+            >
+
+            <button onclick="searchRankingAnime()">検索</button>
+
+            <div id="searchMessage" class="subtitle"></div>
+            <div id="searchResults"></div>
+        </section>
 
     </div>
 
+    <!-- 友達選択 -->
     <div id="friendSelectArea" class="friend-select" style="display:none;">
 
         <label for="friendSelect">ランキングを見る友達</label>
@@ -395,39 +670,278 @@ async function logout() {
     location.href = "login.html";
 }
 
+// ランキング用アニメ検索
+async function searchRankingAnime() {
 
+    const keyword = document.getElementById("animeSearch").value.trim();
+    const message = document.getElementById("searchMessage");
+    const results = document.getElementById("searchResults");
+
+    if (!keyword) {
+        message.textContent = "作品名を入力してください。";
+        return;
+    }
+
+    message.textContent = "検索中...";
+    results.innerHTML = "";
+
+    const query = `
+        query ($search: String) {
+            Page(perPage: 30) {
+                media(search: $search, type: ANIME, sort: SEARCH_MATCH, isAdult: false) {
+                    id
+                    title {
+                        romaji
+                        native
+                    }
+                    coverImage {
+                        large
+                    }
+                    format
+                    episodes
+                    relations {
+                        edges {
+                            relationType
+                            node {
+                                id
+                                type
+                                title {
+                                    native
+                                    romaji
+                                }
+                                coverImage {
+                                    large
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    `;
+
+    try {
+        const response = await fetch("https://graphql.anilist.co", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({
+                query,
+                variables: { search: keyword }
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.data) {
+            throw new Error("検索に失敗しました");
+        }
+
+        const animeList = data.data.Page.media;
+
+        // シリーズごとに作品をまとめる
+        const parent = new Map();
+
+        function find(id) {
+            if (!parent.has(id)) {
+                parent.set(id, id);
+            }
+
+            if (parent.get(id) !== id) {
+                parent.set(id, find(parent.get(id)));
+            }
+
+            return parent.get(id);
+        }
+
+        function unite(a, b) {
+            const rootA = find(a);
+            const rootB = find(b);
+
+            if (rootA !== rootB) {
+                parent.set(rootB, rootA);
+            }
+        }
+
+        function connectAnime(anime, visited = new Set()) {
+            if (!anime || visited.has(anime.id)) return;
+
+            visited.add(anime.id);
+            find(anime.id);
+
+            const edges = anime.relations?.edges || [];
+
+            for (const edge of edges) {
+                const related = edge.node;
+
+                if (related?.type !== "ANIME") continue;
+
+                unite(anime.id, related.id);
+                connectAnime(related, visited);
+            }
+        }
+
+        for (const anime of animeList) {
+            connectAnime(anime);
+        }
+
+        const groups = new Map();
+
+        for (const anime of animeList) {
+            const root = find(anime.id);
+
+            if (!groups.has(root)) {
+                groups.set(root, []);
+            }
+
+            groups.get(root).push(anime);
+        }
+
+        const rankingAnimeList = [];
+
+        for (const group of groups.values()) {
+            const mainAnime =
+                group.find(anime =>
+                    anime.format === "TV" ||
+                    anime.format === "TV_SHORT"
+                ) || group[0];
+
+            rankingAnimeList.push(mainAnime);
+        }
+
+        // 登録済み作品を取得
+        const animeIds = rankingAnimeList.map(anime => anime.id);
+
+        const { data: registered, error } = await supabaseClient
+            .from("anime_rankings")
+            .select("anime_id")
+            .eq("user_id", currentUser.id)
+            .in("anime_id", animeIds);
+
+        if (error) {
+            throw error;
+        }
+
+        const registeredIds = new Set(
+            registered.map(item => item.anime_id)
+        );
+
+        message.textContent = rankingAnimeList.length
+            ? rankingAnimeList.length + "作品が見つかりました。"
+            : "作品が見つかりませんでした。";
+
+        rankingAnimeList.forEach(anime => {
+
+            const item = document.createElement("div");
+            item.className = "search-result";
+
+            const img = document.createElement("img");
+            img.src = anime.coverImage?.large || "";
+
+            const info = document.createElement("div");
+
+            const title = document.createElement("h3");
+            title.textContent = anime.title.native || anime.title.romaji;
+
+            const button = document.createElement("button");
+
+            if (registeredIds.has(anime.id)) {
+                button.textContent = "登録済み";
+                button.disabled = true;
+                button.style.opacity = "0.5";
+                button.style.cursor = "not-allowed";
+            } else {
+                button.textContent = "この作品を登録";
+                button.onclick = () => addRankingAnime(anime);
+            }
+
+            info.append(title, button);
+            item.append(img, info);
+            results.appendChild(item);
+        });
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = "検索できませんでした。";
+    }
+}
+// ランキング作品を登録
+async function addRankingAnime(anime) {
+
+    const { data: existing, error: checkError } =
+        await supabaseClient
+            .from("anime_rankings")
+            .select("id")
+            .eq("user_id", currentUser.id)
+            .eq("anime_id", anime.id)
+            .maybeSingle();
+
+    if (checkError) {
+        console.error(checkError);
+        alert("登録状況を確認できませんでした。");
+        return;
+    }
+
+    if (existing) {
+        alert("この作品はすでに登録されています。");
+        return;
+    }
+
+    const title = anime.title.native || anime.title.romaji;
+
+    const { error } = await supabaseClient
+        .from("anime_rankings")
+        .insert({
+            user_id: currentUser.id,
+            anime_id: anime.id,
+            title: title,
+            image: anime.coverImage?.large || "",
+            rating: 1.0
+        });
+
+    if (error) {
+        console.error(error);
+        alert("作品の登録に失敗しました。");
+        return;
+    }
+
+    alert("「" + title + "」をランキングに登録しました。");
+
+    await loadMyRanking();
+    await searchRankingAnime();
+}
 // ランキングを画面に表示
-function displayRanking(list) {
+
+let draggedAnimeId = null;
+
+function displayRanking(list, editable = false) {
 
     const ranking = document.getElementById("ranking");
-
     ranking.innerHTML = "";
 
     document.getElementById("count").textContent =
         list.length + "作品";
 
     document.getElementById("empty").textContent =
-        list.length === 0
-        ? "まだ評価した作品がありません。"
-        : "";
-
-    let previousScore = null;
-    let currentRank = 0;
+        list.length === 0 ? "まだ登録した作品がありません。" : "";
 
     list.forEach((anime, index) => {
 
-        if (Number(anime.rating) !== previousScore) {
-            currentRank = index + 1;
-        }
-
-        previousScore = Number(anime.rating);
-
         const item = document.createElement("div");
         item.className = "item";
+        item.dataset.animeId = String(anime.id);
+        item.style.display = "flex";
+        item.style.alignItems = "center";
 
         const rank = document.createElement("div");
         rank.className = "rank";
-        rank.textContent = currentRank + "位";
+        rank.textContent = index + 1 + "位";
+
+        if (index === 0) rank.classList.add("gold");
+        if (index === 1) rank.classList.add("silver");
+        if (index === 2) rank.classList.add("bronze");
 
         const img = document.createElement("img");
         img.src = anime.image || "";
@@ -441,14 +955,267 @@ function displayRanking(list) {
 
         const score = document.createElement("div");
         score.className = "score";
-        score.textContent = "★ " + anime.rating + " / 10";
+        score.textContent =
+            "★ " + Number(anime.rating).toFixed(1) + " / 5";
 
-        info.append(title, score);
-        item.append(rank, img, info);
+        if (Number(anime.rating) === 5) {
+            score.classList.add("rainbow-score");
+        }
 
-        item.onclick = () => {
-            location.href = "detail.html?id=" + anime.anime_id;
+        const ratingInput = document.createElement("input");
+        ratingInput.type = "number";
+        ratingInput.min = "1";
+        ratingInput.max = "5";
+        ratingInput.step = "0.1";
+        ratingInput.value = Number(anime.rating).toFixed(1);
+        ratingInput.style.width = "90px";
+
+        const saveButton = document.createElement("button");
+        saveButton.textContent = "評価を保存";
+
+        saveButton.onclick = async () => {
+
+            const rating = Number(ratingInput.value);
+
+            if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+                alert("1.0〜5.0の範囲で入力してください。");
+                return;
+            }
+
+            const { error } = await supabaseClient
+                .from("anime_rankings")
+                .update({ rating })
+                .eq("id", anime.id)
+                .eq("user_id", currentUser.id);
+
+            if (error) {
+                console.error(error);
+                alert("評価を保存できませんでした。");
+                return;
+            }
+
+            await loadMyRanking();
         };
+
+        if (editable) {
+
+            item.draggable = true;
+            item.style.cursor = "grab";
+            item.style.touchAction = "pan-y";
+
+item.addEventListener("touchstart", () => {
+    item.style.opacity = "0.7";
+}, { passive: true });
+
+item.addEventListener("touchend", () => {
+    item.style.opacity = "1";
+}, { passive: true });
+
+            item.addEventListener("dragstart", event => {
+                draggedAnimeId = String(anime.id);
+                event.dataTransfer.setData("text/plain", draggedAnimeId);
+                event.dataTransfer.effectAllowed = "move";
+                item.classList.add("dragging");
+            });
+
+            item.addEventListener("dragend", () => {
+                draggedAnimeId = null;
+
+                document.querySelectorAll("#ranking .item").forEach(card => {
+                    card.classList.remove("dragging", "drag-over");
+                });
+            });
+
+            item.addEventListener("dragover", event => {
+                event.preventDefault();
+
+                const dragged = list.find(
+                    a => String(a.id) === draggedAnimeId
+                );
+
+                if (
+                    dragged &&
+                    Number(dragged.rating) === Number(anime.rating)
+                ) {
+                    item.classList.add("drag-over");
+                    event.dataTransfer.dropEffect = "move";
+                } else {
+                    item.classList.remove("drag-over");
+                    event.dataTransfer.dropEffect = "none";
+                }
+            });
+
+            item.addEventListener("dragleave", () => {
+                item.classList.remove("drag-over");
+            });
+
+            item.addEventListener("drop", async event => {
+                event.preventDefault();
+                item.classList.remove("drag-over");
+
+                const draggedId = draggedAnimeId;
+
+                if (!draggedId || draggedId === String(anime.id)) return;
+
+                const draggedIndex = list.findIndex(
+                    a => String(a.id) === draggedId
+                );
+
+                if (draggedIndex === -1) return;
+
+                if (Number(list[draggedIndex].rating) !== Number(anime.rating)) {
+                    alert("同じ評価の作品同士だけ入れ替えできます。");
+                    return;
+                }
+
+                const newList = [...list];
+
+                const temp = newList[draggedIndex];
+                newList[draggedIndex] = newList[index];
+                newList[index] = temp;
+
+                const updates = newList.map((a, i) => ({
+                    id: a.id,
+                    user_id: currentUser.id,
+                    anime_id: a.anime_id,
+                    title: a.title,
+                    image: a.image,
+                    rating: a.rating,
+                    sort_order: i
+                }));
+
+                const { error } = await supabaseClient
+                    .from("anime_rankings")
+                    .upsert(updates, { onConflict: "id" });
+
+                if (error) {
+                    console.error(error);
+                    alert("順位を保存できませんでした。");
+                    return;
+                }
+
+                await loadMyRanking();
+            });
+            let touchTarget = null;
+
+item.addEventListener("touchmove", event => {
+    event.preventDefault();
+
+    const touch = event.touches[0];
+    const target = document.elementFromPoint(
+        touch.clientX,
+        touch.clientY
+    );
+
+    const card = target?.closest("#ranking .item");
+
+    document.querySelectorAll("#ranking .item").forEach(el => {
+        el.classList.remove("drag-over");
+    });
+
+    if (card && card !== item) {
+        touchTarget = card;
+        card.classList.add("drag-over");
+    }
+}, { passive: false });
+
+item.addEventListener("touchend", async () => {
+
+    document.querySelectorAll("#ranking .item").forEach(el => {
+        el.classList.remove("drag-over");
+    });
+
+    if (!touchTarget) return;
+
+    const targetId = touchTarget.dataset.animeId;
+    touchTarget = null;
+
+    const targetIndex = list.findIndex(
+        a => String(a.id) === targetId
+    );
+
+    if (targetIndex === -1 || targetIndex === index) return;
+
+    if (Number(list[targetIndex].rating) !== Number(anime.rating)) {
+        alert("同じ評価の作品同士だけ入れ替えできます。");
+        return;
+    }
+
+    const newList = [...list];
+
+    [newList[index], newList[targetIndex]] =
+        [newList[targetIndex], newList[index]];
+
+    const updates = newList.map((a, i) => ({
+        id: a.id,
+        user_id: currentUser.id,
+        anime_id: a.anime_id,
+        title: a.title,
+        image: a.image,
+        rating: a.rating,
+        sort_order: i
+    }));
+
+    const { error } = await supabaseClient
+        .from("anime_rankings")
+        .upsert(updates, { onConflict: "id" });
+
+    if (error) {
+        console.error(error);
+        alert("順位を保存できませんでした。");
+        return;
+    }
+
+    await loadMyRanking();
+});
+
+            const editArea = document.createElement("div");
+            editArea.style.marginLeft = "auto";
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "編集";
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "削除";
+            deleteButton.style.display = "none";
+            deleteButton.style.marginLeft = "8px";
+
+            editButton.onclick = () => {
+                deleteButton.style.display =
+                    deleteButton.style.display === "none"
+                    ? "inline-block"
+                    : "none";
+            };
+
+            deleteButton.onclick = async () => {
+
+                if (!confirm("「" + anime.title + "」をランキングから削除しますか？")) return;
+
+                const { error } = await supabaseClient
+                    .from("anime_rankings")
+                    .delete()
+                    .eq("id", anime.id)
+                    .eq("user_id", currentUser.id);
+
+                if (error) {
+                    console.error(error);
+                    alert("削除できませんでした。");
+                    return;
+                }
+
+                await loadMyRanking();
+            };
+
+            editArea.append(editButton, deleteButton);
+
+            info.append(title, score, ratingInput, saveButton);
+            item.append(rank, img, info, editArea);
+
+        } else {
+
+            info.append(title, score);
+            item.append(rank, img, info);
+        }
 
         ranking.appendChild(item);
     });
@@ -462,7 +1229,7 @@ async function loadMyRanking() {
         "自分が評価したアニメのランキング";
 
     const { data, error } = await supabaseClient
-        .from("anime_records")
+        .from("anime_rankings")
         .select("*")
         .eq("user_id", currentUser.id);
 
@@ -473,11 +1240,16 @@ async function loadMyRanking() {
         return;
     }
 
-    const list = (data || [])
-        .filter(anime => Number(anime.rating) > 0)
-        .sort((a, b) => Number(b.rating) - Number(a.rating));
+    const list = (data || []).sort((a, b) => {
+        if (Number(b.rating) !== Number(a.rating)) {
+            return Number(b.rating) - Number(a.rating);
+        }
 
-    displayRanking(list);
+        return Number(a.sort_order || 0) -
+               Number(b.sort_order || 0);
+    });
+
+    displayRanking(list, true);
 }
 
 
@@ -536,34 +1308,27 @@ async function loadFriends() {
 
 // 自分のランキングを表示
 function showMyRanking() {
+    document.getElementById("myRankingArea").style.display = "block";
+    document.getElementById("friendSelectArea").style.display = "none";
 
     document.getElementById("myTab").classList.add("active");
     document.getElementById("friendTab").classList.remove("active");
 
-    document.getElementById("friendSelectArea").style.display = "none";
-
     loadMyRanking();
 }
 
-
 // 友達のランキング画面を表示
 function showFriendRanking() {
-
-    document.getElementById("friendTab").classList.add("active");
-    document.getElementById("myTab").classList.remove("active");
-
+    document.getElementById("myRankingArea").style.display = "none";
     document.getElementById("friendSelectArea").style.display = "block";
 
-    document.getElementById("rankingSubtitle").textContent =
-        "友達が評価したアニメのランキング";
+    document.getElementById("myTab").classList.remove("active");
+    document.getElementById("friendTab").classList.add("active");
 
     document.getElementById("ranking").innerHTML = "";
     document.getElementById("count").textContent = "";
-
     document.getElementById("empty").textContent =
-        friends.length === 0
-        ? "まだ友達が登録されていません。"
-        : "友達を選択してください。";
+        "友達を選択してください。";
 }
 
 
@@ -583,27 +1348,24 @@ async function loadFriendRanking() {
     const friend = friends.find(item => item.id === friendId);
 
     document.getElementById("rankingSubtitle").textContent =
-        (friend?.username || "友達") + "の評価ランキング";
+        (friend?.username || "友達") + "のランキング";
 
     document.getElementById("empty").textContent =
         "ランキングを読み込み中...";
 
     const { data, error } = await supabaseClient
-        .from("anime_records")
+        .from("anime_rankings")
         .select("*")
         .eq("user_id", friendId);
 
     if (error) {
         console.error(error);
-
         document.getElementById("empty").textContent =
             "友達のランキングを読み込めませんでした。";
-
         return;
     }
 
     const list = (data || [])
-        .filter(anime => Number(anime.rating) > 0)
         .sort((a, b) => Number(b.rating) - Number(a.rating));
 
     displayRanking(list);
@@ -625,7 +1387,7 @@ async function initialize() {
     currentUser = user;
 
     await loadFriends();
-    await loadMyRanking();
+  showMyRanking();
 }
 
 initialize();

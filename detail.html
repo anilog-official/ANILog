@@ -321,6 +321,12 @@ body {
     </div>
 
     <div class="panel">
+    <h2>友達の評価</h2>
+    <div id="friendRatings">
+        <p class="sub">友達の評価を読み込んでいます...</p>
+    </div>
+</div>
+    <div class="panel">
         <h2>視聴状況</h2>
 
         <div id="statusButtons">
@@ -576,8 +582,9 @@ async function loadAnime() {
         // 詳細閲覧履歴に保存
         saveDetailHistory();
 
-        await loadSaved();
+     await loadSaved();
 await loadFavoriteStatus();
+await loadFriendRatings();
         document.getElementById("loading").style.display = "none";
         document.getElementById("content").style.display = "block";
 
@@ -718,6 +725,118 @@ async function loadFavoriteStatus() {
             "現在の登録：" + names[favoriteCategory];
     } else {
         message.textContent = "まだ登録されていません。";
+    }
+}
+// 友達の評価を読み込む
+async function loadFriendRatings() {
+
+    const area = document.getElementById("friendRatings");
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    // 承認済みの友達を取得
+    const { data: friendships, error: friendError } =
+        await supabaseClient
+            .from("friendships")
+            .select("requester_id, addressee_id")
+            .eq("status", "accepted")
+            .or(
+                `requester_id.eq.${user.id},addressee_id.eq.${user.id}`
+            );
+
+    if (friendError) {
+        console.error(friendError);
+        area.textContent = "友達情報を取得できませんでした。";
+        return;
+    }
+
+    const friendIds = friendships.map(friend =>
+        friend.requester_id === user.id
+            ? friend.addressee_id
+            : friend.requester_id
+    );
+
+    if (friendIds.length === 0) {
+        area.textContent = "まだ友達がいません。";
+        return;
+    }
+
+    // 友達の同じ作品の評価を取得
+    const { data: records, error } = await supabaseClient
+        .from("anime_records")
+        .select("user_id, rating")
+        .eq("anime_id", anime.id)
+        .in("user_id", friendIds)
+        .gt("rating", 0);
+
+    if (error) {
+        console.error(error);
+        area.textContent = "評価を取得できませんでした。";
+        return;
+    }
+
+    if (!records || records.length === 0) {
+        area.textContent = "まだ友達の評価はありません。";
+        return;
+    }
+
+    // 友達のプロフィールを取得
+    const { data: profiles, error: profileError } =
+        await supabaseClient
+            .from("profiles")
+            .select("id, username, avatar_url")
+            .in("id", records.map(record => record.user_id));
+
+    if (profileError) {
+        console.error(profileError);
+        area.textContent = "プロフィールを取得できませんでした。";
+        return;
+    }
+
+    area.innerHTML = "";
+
+    records.forEach(record => {
+
+        const profile = profiles.find(
+            item => item.id === record.user_id
+        );
+
+        if (!profile) return;
+
+        const row = document.createElement("div");
+        row.style.display = "flex";
+        row.style.alignItems = "center";
+        row.style.gap = "12px";
+        row.style.padding = "10px 0";
+        row.style.borderBottom = "1px solid #353541";
+
+        if (profile.avatar_url) {
+            const avatar = document.createElement("img");
+            avatar.src = profile.avatar_url;
+            avatar.style.width = "40px";
+            avatar.style.height = "40px";
+            avatar.style.borderRadius = "50%";
+            avatar.style.objectFit = "cover";
+            row.appendChild(avatar);
+        }
+
+        const name = document.createElement("span");
+        name.textContent = profile.username;
+
+        const score = document.createElement("strong");
+        score.textContent = record.rating + " / 10";
+        score.style.marginLeft = "auto";
+        score.style.color = "#a78bfa";
+
+        row.append(name, score);
+        area.appendChild(row);
+    });
+
+    if (!area.children.length) {
+        area.textContent = "まだ友達の評価はありません。";
     }
 }
 

@@ -684,33 +684,54 @@ async function searchRankingAnime() {
 
     message.textContent = "検索中...";
     results.innerHTML = "";
-
-    const query = `
-        query ($search: String) {
-            Page(perPage: 30) {
-                media(search: $search, type: ANIME, sort: SEARCH_MATCH, isAdult: false) {
-                    id
-                    title {
-                        romaji
-                        native
-                    }
-                    coverImage {
-                        large
-                    }
-                    format
-                    episodes
-                    relations {
-                        edges {
-                            relationType
-                            node {
-                                id
-                                type
-                                title {
-                                    native
-                                    romaji
-                                }
-                                coverImage {
-                                    large
+const query = `
+    query ($search: String) {
+        Page(perPage: 30) {
+            media(
+                search: $search,
+                type: ANIME,
+                sort: SEARCH_MATCH,
+                isAdult: false
+            ) {
+                id
+                title {
+                    romaji
+                    native
+                }
+                coverImage {
+                    large
+                }
+                format
+                episodes
+                relations {
+                    edges {
+                        relationType
+                        node {
+                            id
+                            type
+                            title {
+                                native
+                                romaji
+                            }
+                            coverImage {
+                                large
+                            }
+                            format
+                            relations {
+                                edges {
+                                    relationType
+                                    node {
+                                        id
+                                        type
+                                        title {
+                                            native
+                                            romaji
+                                        }
+                                        coverImage {
+                                            large
+                                        }
+                                        format
+                                    }
                                 }
                             }
                         }
@@ -718,7 +739,8 @@ async function searchRankingAnime() {
                 }
             }
         }
-    `;
+    }
+`;
 
     try {
         const response = await fetch("https://graphql.anilist.co", {
@@ -741,77 +763,122 @@ async function searchRankingAnime() {
 
         const animeList = data.data.Page.media;
 
-        // シリーズごとに作品をまとめる
-        const parent = new Map();
+   // シリーズごとに作品をまとめる
+const parent = new Map();
 
-        function find(id) {
-            if (!parent.has(id)) {
-                parent.set(id, id);
-            }
+function find(id) {
+    if (!parent.has(id)) {
+        parent.set(id, id);
+    }
 
-            if (parent.get(id) !== id) {
-                parent.set(id, find(parent.get(id)));
-            }
+    if (parent.get(id) !== id) {
+        parent.set(id, find(parent.get(id)));
+    }
 
-            return parent.get(id);
+    return parent.get(id);
+}
+
+function unite(a, b) {
+    const rootA = find(a);
+    const rootB = find(b);
+
+    if (rootA !== rootB) {
+        parent.set(rootB, rootA);
+    }
+}
+
+function connectAnime(anime, visited = new Set()) {
+    if (!anime || visited.has(anime.id)) return;
+
+    visited.add(anime.id);
+    find(anime.id);
+
+    const edges = anime.relations?.edges || [];
+
+    for (const edge of edges) {
+        const related = edge.node;
+
+        if (related?.type !== "ANIME") continue;
+
+        const relation = edge.relationType;
+
+        if (
+            relation === "PREQUEL" ||
+            relation === "SEQUEL" ||
+            relation === "PARENT" ||
+            relation === "SIDE_STORY" ||
+            relation === "SPIN_OFF" ||
+            relation === "ALTERNATIVE"
+        ) {
+            unite(anime.id, related.id);
+            connectAnime(related, visited);
         }
+    }
+}
 
-        function unite(a, b) {
-            const rootA = find(a);
-            const rootB = find(b);
+for (const anime of animeList) {
+    connectAnime(anime);
+}
 
-            if (rootA !== rootB) {
-                parent.set(rootB, rootA);
-            }
-        }
+const groups = new Map();
 
-        function connectAnime(anime, visited = new Set()) {
-            if (!anime || visited.has(anime.id)) return;
+for (const anime of animeList) {
+    const root = find(anime.id);
 
-            visited.add(anime.id);
-            find(anime.id);
+    if (!groups.has(root)) {
+        groups.set(root, []);
+    }
 
-            const edges = anime.relations?.edges || [];
+    groups.get(root).push(anime);
+}
 
-            for (const edge of edges) {
-                const related = edge.node;
+const rankingAnimeList = [];
 
-                if (related?.type !== "ANIME") continue;
+for (const group of groups.values()) {
 
-                unite(anime.id, related.id);
-                connectAnime(related, visited);
-            }
-        }
+    const mainAnime = group.find(anime =>
+        anime.format === "TV" ||
+        anime.format === "TV_SHORT"
+    ) || group[0];
 
-        for (const anime of animeList) {
-            connectAnime(anime);
-        }
+    let seriesTitle =
+        mainAnime.title.native || mainAnime.title.romaji;
 
-        const groups = new Map();
+    const allTitles = group.map(anime =>
+        (anime.title.native || "") + " " +
+        (anime.title.romaji || "")
+    ).join(" ");
 
-        for (const anime of animeList) {
-            const root = find(anime.id);
+    if (allTitles.includes("青春ブタ野郎")) {
+        seriesTitle = "青春ブタ野郎シリーズ";
+    }
 
-            if (!groups.has(root)) {
-                groups.set(root, []);
-            }
+   if (
+    allTitles.includes("とある") ||
+    allTitles.includes("Toaru")
+) {
+    seriesTitle = "とあるシリーズ";
+}
 
-            groups.get(root).push(anime);
-        }
+    rankingAnimeList.push({
+        ...mainAnime,
+        seriesTitle
+    });
+}
+// 同じシリーズ名の作品を1つにまとめる
+const uniqueSeries = new Map();
 
-        const rankingAnimeList = [];
+for (const anime of rankingAnimeList) {
+    if (!uniqueSeries.has(anime.seriesTitle)) {
+        uniqueSeries.set(anime.seriesTitle, anime);
+    }
+}
 
-        for (const group of groups.values()) {
-            const mainAnime =
-                group.find(anime =>
-                    anime.format === "TV" ||
-                    anime.format === "TV_SHORT"
-                ) || group[0];
-
-            rankingAnimeList.push(mainAnime);
-        }
+rankingAnimeList.length = 0;
+rankingAnimeList.push(...uniqueSeries.values());
 
         // 登録済み作品を取得
+        
         const animeIds = rankingAnimeList.map(anime => anime.id);
 
         const { data: registered, error } = await supabaseClient
@@ -843,7 +910,7 @@ async function searchRankingAnime() {
             const info = document.createElement("div");
 
             const title = document.createElement("h3");
-            title.textContent = anime.title.native || anime.title.romaji;
+           title.textContent = anime.seriesTitle;
 
             const button = document.createElement("button");
 

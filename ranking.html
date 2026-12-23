@@ -1066,8 +1066,9 @@ function displayRanking(list, editable = false) {
 
         if (editable) {
 
-            item.draggable = true;
-            item.style.cursor = "grab";
+            img.draggable = true;
+img.style.cursor = "grab";
+img.style.touchAction = "none";
             item.style.touchAction = "pan-y";
 
 item.addEventListener("touchstart", () => {
@@ -1078,20 +1079,20 @@ item.addEventListener("touchend", () => {
     item.style.opacity = "1";
 }, { passive: true });
 
-            item.addEventListener("dragstart", event => {
-                draggedAnimeId = String(anime.id);
-                event.dataTransfer.setData("text/plain", draggedAnimeId);
-                event.dataTransfer.effectAllowed = "move";
-                item.classList.add("dragging");
-            });
+           img.addEventListener("dragstart", event => {
+    draggedAnimeId = String(anime.id);
+    event.dataTransfer.setData("text/plain", draggedAnimeId);
+    event.dataTransfer.effectAllowed = "move";
+    item.classList.add("dragging");
+});
 
-            item.addEventListener("dragend", () => {
-                draggedAnimeId = null;
+img.addEventListener("dragend", () => {
+    draggedAnimeId = null;
 
-                document.querySelectorAll("#ranking .item").forEach(card => {
-                    card.classList.remove("dragging", "drag-over");
-                });
-            });
+    document.querySelectorAll("#ranking .item").forEach(card => {
+        card.classList.remove("dragging", "drag-over");
+    });
+});
 
             item.addEventListener("dragover", event => {
                 event.preventDefault();
@@ -1165,7 +1166,7 @@ item.addEventListener("touchend", () => {
             });
             let touchTarget = null;
 
-item.addEventListener("touchmove", event => {
+img.addEventListener("touchmove", event => {
     event.preventDefault();
 
     const touch = event.touches[0];
@@ -1186,7 +1187,7 @@ item.addEventListener("touchmove", event => {
     }
 }, { passive: false });
 
-item.addEventListener("touchend", async () => {
+img.addEventListener("touchend", async () => {
 
     document.querySelectorAll("#ranking .item").forEach(el => {
         el.classList.remove("drag-over");

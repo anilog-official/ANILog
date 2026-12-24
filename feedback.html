@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniLog | 開発者へのご意見</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px 15px;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+main {
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+}
+
+h1 {
+    color: #a78bfa;
+    font-size: 26px;
+}
+
+.panel {
+    width: 100%;
+    background: #1b1b24;
+    border: 1px solid #353541;
+    border-radius: 12px;
+    padding: 22px;
+    margin-top: 25px;
+}
+
+label {
+    display: block;
+    margin: 18px 0 8px;
+}
+
+select,
+textarea,
+button {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+select,
+textarea {
+    background: #24242d;
+    color: white;
+    border: 1px solid #444;
+}
+
+textarea {
+    min-height: 160px;
+    resize: vertical;
+}
+
+button {
+    min-height: 48px;
+    margin-top: 20px;
+    background: #8b6cf6;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.back {
+    background: #292532;
+}
+
+#message {
+    color: #b9a0ff;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 20px 12px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .panel {
+        padding: 17px;
+        margin-top: 18px;
+    }
+
+    textarea {
+        min-height: 180px;
+    }
+
+    button {
+        min-height: 50px;
+    }
+}
+</style>
+</head>
+
+<body>
+<main>
+    <button class="back" onclick="history.back()">← 戻る</button>
+
+    <h1>開発者へのご意見</h1>
+    <p>不具合報告や追加してほしい機能などを送信できます。</p>
+
+    <div class="panel">
+
+        <label for="category">投稿の種類</label>
+
+        <select id="category">
+            <option value="不具合・バグ報告">不具合・バグ報告</option>
+            <option value="追加してほしい機能">追加してほしい機能</option>
+            <option value="改善してほしい点">改善してほしい点</option>
+            <option value="その他の意見">その他の意見</option>
+        </select>
+
+        <label for="content">内容</label>
+
+        <textarea
+            id="content"
+            maxlength="2000"
+            placeholder="具体的な内容を入力してください。"
+        ></textarea>
+
+        <button onclick="sendFeedback()">送信する</button>
+
+        <p id="message"></p>
+
+    </div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://qbxplvthzkaubyljynrl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3T_Io16mrv62OuA1K_03nA_Am8d0sjS";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+async function sendFeedback() {
+
+    const message = document.getElementById("message");
+    const category = document.getElementById("category").value;
+    const content = document.getElementById("content").value.trim();
+
+    if (!content) {
+        message.textContent = "内容を入力してください。";
+        return;
+    }
+
+    const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        alert("ログインしてください。");
+        location.href = "login.html";
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("feedback")
+        .insert({
+            user_id: user.id,
+            category: category,
+            content: content
+        });
+
+    if (error) {
+        console.error(error);
+        message.textContent = "送信に失敗しました。";
+        return;
+    }
+
+    document.getElementById("content").value = "";
+    message.textContent = "送信しました。ありがとうございます。";
+}
+</script>
+
+</body>
+</html>

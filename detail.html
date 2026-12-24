@@ -326,6 +326,29 @@ body {
         <p class="sub">友達の評価を読み込んでいます...</p>
     </div>
 </div>
+<div class="panel">
+    <h2>評価・コメント</h2>
+
+    <textarea
+        id="reviewComment"
+        placeholder="この作品の感想を書いてください..."
+        maxlength="1000"
+        style="width:100%; min-height:100px; padding:12px;
+        background:#24242d; color:white; border:1px solid #444;
+        border-radius:8px; resize:vertical;"
+    ></textarea>
+
+    <p>公開範囲</p>
+
+    <select id="reviewVisibility">
+        <option value="false">友達のみ</option>
+        <option value="true">全体公開</option>
+    </select>
+
+    <button onclick="saveReview()">評価・コメントを保存</button>
+
+    <p id="reviewMessage" class="message"></p>
+</div>
     <div class="panel">
         <h2>視聴状況</h2>
 
@@ -582,7 +605,8 @@ async function loadAnime() {
         // 詳細閲覧履歴に保存
         saveDetailHistory();
 
-     await loadSaved();
+    await loadSaved();
+await loadReview();
 await loadFavoriteStatus();
 await loadFriendRatings();
         document.getElementById("loading").style.display = "none";
@@ -689,6 +713,66 @@ async function loadSaved() {
 
     renderButtons();
 }
+// コメントと公開設定を読み込む
+async function loadReview() {
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    const { data, error } = await supabaseClient
+        .from("anime_records")
+        .select("comment, is_public")
+        .eq("user_id", user.id)
+        .eq("anime_id", anime.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    document.getElementById("reviewComment").value =
+        data?.comment || "";
+
+    document.getElementById("reviewVisibility").value =
+        String(data?.is_public || false);
+}
+
+// コメントと公開設定を保存
+async function saveReview() {
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    const comment =
+        document.getElementById("reviewComment").value.trim();
+
+    const isPublic =
+        document.getElementById("reviewVisibility").value === "true";
+
+    const { error } = await supabaseClient
+        .from("anime_records")
+        .update({
+            comment: comment,
+            is_public: isPublic
+        })
+        .eq("user_id", user.id)
+        .eq("anime_id", anime.id);
+
+    if (error) {
+        console.error(error);
+        document.getElementById("reviewMessage").textContent =
+            "保存できませんでした：" + error.message;
+        return;
+    }
+
+    document.getElementById("reviewMessage").textContent =
+        "評価・コメントを保存しました。";
+}
 async function loadFavoriteStatus() {
     const message = document.getElementById("favoriteMessage");
 
@@ -727,7 +811,7 @@ async function loadFavoriteStatus() {
         message.textContent = "まだ登録されていません。";
     }
 }
-// 友達の評価を読み込む
+// 他のユーザーの評価・コメントを表示
 async function loadFriendRatings() {
 
     const area = document.getElementById("friendRatings");
@@ -753,24 +837,21 @@ async function loadFriendRatings() {
         return;
     }
 
-    const friendIds = friendships.map(friend =>
+    const friendIds = (friendships || []).map(friend =>
         friend.requester_id === user.id
             ? friend.addressee_id
             : friend.requester_id
     );
 
-    if (friendIds.length === 0) {
-        area.textContent = "まだ友達がいません。";
-        return;
-    }
-
-    // 友達の同じ作品の評価を取得
+    // 全体公開、または自分・友達の記録を取得
     const { data: records, error } = await supabaseClient
         .from("anime_records")
-        .select("user_id, rating")
+        .select("user_id, rating, comment, is_public")
         .eq("anime_id", anime.id)
-        .in("user_id", friendIds)
-        .gt("rating", 0);
+        .gt("rating", 0)
+        .or(
+            `is_public.eq.true,user_id.eq.${user.id},user_id.in.(${friendIds.join(",")})`
+        );
 
     if (error) {
         console.error(error);
@@ -779,16 +860,17 @@ async function loadFriendRatings() {
     }
 
     if (!records || records.length === 0) {
-        area.textContent = "まだ友達の評価はありません。";
+        area.textContent = "まだ評価・コメントはありません。";
         return;
     }
 
-    // 友達のプロフィールを取得
+    const userIds = [...new Set(records.map(record => record.user_id))];
+
     const { data: profiles, error: profileError } =
         await supabaseClient
             .from("profiles")
             .select("id, username, avatar_url")
-            .in("id", records.map(record => record.user_id));
+            .in("id", userIds);
 
     if (profileError) {
         console.error(profileError);
@@ -807,11 +889,18 @@ async function loadFriendRatings() {
         if (!profile) return;
 
         const row = document.createElement("div");
+
         row.style.display = "flex";
-        row.style.alignItems = "center";
-        row.style.gap = "12px";
-        row.style.padding = "10px 0";
+        row.style.flexDirection = "column";
+        row.style.gap = "10px";
+        row.style.padding = "15px 0";
         row.style.borderBottom = "1px solid #353541";
+
+        const header = document.createElement("div");
+
+        header.style.display = "flex";
+        header.style.alignItems = "center";
+        header.style.gap = "12px";
 
         if (profile.avatar_url) {
             const avatar = document.createElement("img");
@@ -820,7 +909,7 @@ async function loadFriendRatings() {
             avatar.style.height = "40px";
             avatar.style.borderRadius = "50%";
             avatar.style.objectFit = "cover";
-            row.appendChild(avatar);
+            header.appendChild(avatar);
         }
 
         const name = document.createElement("span");
@@ -831,15 +920,18 @@ async function loadFriendRatings() {
         score.style.marginLeft = "auto";
         score.style.color = "#a78bfa";
 
-        row.append(name, score);
+        header.append(name, score);
+
+        const comment = document.createElement("p");
+        comment.textContent = record.comment || "コメントなし";
+        comment.style.margin = "0";
+        comment.style.color = "#ccc";
+        comment.style.whiteSpace = "pre-wrap";
+
+        row.append(header, comment);
         area.appendChild(row);
     });
-
-    if (!area.children.length) {
-        area.textContent = "まだ友達の評価はありません。";
-    }
 }
-
 // Supabaseに視聴記録を保存
 async function saveRecord() {
     const { data: { user }, error: userError } =

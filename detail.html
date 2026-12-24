@@ -321,7 +321,7 @@ body {
     </div>
 
     <div class="panel">
-    <h2>友達の評価</h2>
+  <h2>みんなの評価</h2>
     <div id="friendRatings">
         <p class="sub">友達の評価を読み込んでいます...</p>
     </div>
@@ -844,14 +844,20 @@ async function loadFriendRatings() {
     );
 
     // 全体公開、または自分・友達の記録を取得
+    const conditions = [
+        "is_public.eq.true",
+        `user_id.eq.${user.id}`
+    ];
+
+    if (friendIds.length > 0) {
+        conditions.push(`user_id.in.(${friendIds.join(",")})`);
+    }
+
     const { data: records, error } = await supabaseClient
         .from("anime_records")
         .select("user_id, rating, comment, is_public")
         .eq("anime_id", anime.id)
-        .gt("rating", 0)
-        .or(
-            `is_public.eq.true,user_id.eq.${user.id},user_id.in.(${friendIds.join(",")})`
-        );
+        .or(conditions.join(","));
 
     if (error) {
         console.error(error);
@@ -866,11 +872,11 @@ async function loadFriendRatings() {
 
     const userIds = [...new Set(records.map(record => record.user_id))];
 
-    const { data: profiles, error: profileError } =
-        await supabaseClient
-            .from("profiles")
-            .select("id, username, avatar_url")
-            .in("id", userIds);
+   const { data: profiles, error: profileError } =
+    await supabaseClient
+        .rpc("get_public_profiles", {
+            user_ids: userIds
+        });
 
     if (profileError) {
         console.error(profileError);
@@ -912,8 +918,18 @@ async function loadFriendRatings() {
             header.appendChild(avatar);
         }
 
-        const name = document.createElement("span");
-        name.textContent = profile.username;
+       const name = document.createElement("span");
+name.textContent = profile.username;
+
+// 友達の場合だけラベルを表示
+if (friendIds.includes(record.user_id)) {
+    const badge = document.createElement("span");
+    badge.textContent = "友達";
+    badge.style.fontSize = "12px";
+    badge.style.color = "#a78bfa";
+    badge.style.marginLeft = "6px";
+    name.appendChild(badge);
+}
 
         const score = document.createElement("strong");
         score.textContent = record.rating + " / 10";

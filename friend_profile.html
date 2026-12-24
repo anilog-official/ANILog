@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AniLog">
@@ -567,19 +568,41 @@ function showAnime(containerId, anime) {
         return;
     }
 
-    container.innerHTML = anime.map(item => `
-        <div class="card" onclick="openAnime(${Number(item.anime_id)})">
-            <div class="poster">
-                ${item.image
-                    ? `<img src="${escapeHTML(item.image)}" alt="作品画像">`
-                    : "画像なし"}
-            </div>
+    let displayCount = 10;
 
-            <div class="anime-title">
-                ${escapeHTML(item.title)}
+    function render() {
+        container.innerHTML = anime.slice(0, displayCount).map(item => `
+            <div class="card" onclick="openAnime(${Number(item.anime_id)})">
+                <div class="poster">
+                    ${item.image
+                        ? `<img src="${escapeHTML(item.image)}" alt="作品画像">`
+                        : "画像なし"}
+                </div>
+                <div class="anime-title">
+                    ${escapeHTML(item.title)}
+                </div>
             </div>
-        </div>
-    `).join("");
+        `).join("");
+
+        const oldButton = document.getElementById(containerId + "-more");
+        if (oldButton) oldButton.remove();
+
+        if (anime.length > displayCount) {
+            const button = document.createElement("button");
+            button.id = containerId + "-more";
+            button.className = "more-button";
+            button.textContent = "もっと見る";
+
+            button.onclick = () => {
+                displayCount += 10;
+                render();
+            };
+
+            container.after(button);
+        }
+    }
+
+    render();
 }
 
 function openAnime(id) {
@@ -591,7 +614,10 @@ function openAnime(id) {
 async function logout() {
     await supabaseClient.auth.signOut();
     location.href = "login.html";
-    async function deleteThisFriend() {
+}
+
+async function deleteThisFriend() {
+
     const { data: { user }, error: userError } =
         await supabaseClient.auth.getUser();
 
@@ -623,8 +649,6 @@ async function logout() {
     alert("友達を削除しました。");
     location.href = "friends.html";
 }
-}
-
 async function loadProfile() {
 
     if (!friendId) {

@@ -1310,8 +1310,13 @@ async function loadProfileRecords() {
 
     groups.forEach(group => {
 
-        const container = document.getElementById(group.id);
-        container.innerHTML = "";
+      const container = document.getElementById(group.id);
+container.innerHTML = "";
+
+// 前回作成した「もっと見る」ボタンを削除
+container.parentElement
+    .querySelectorAll(".more-button")
+    .forEach(button => button.remove());
 
         const records = data.filter(
             anime => anime.status === group.status

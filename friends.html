@@ -307,10 +307,10 @@ button:hover { opacity: 0.8; }
         シーズン
     </a>
 
-    <a href="ranking.html">
-        <span>▥</span>
-        ランキング
-    </a>
+   <a href="ranking.html">
+    <span>👑</span>
+    ランキング
+</a>
 
     <a href="records.html">
         <span>◷</span>
@@ -780,19 +780,20 @@ async function changeSelected(id, checked) {
         ? "requester_show_on_home"
         : "addressee_show_on_home";
 
-    const { error } = await supabaseClient
+    const { data, error } = await supabaseClient
         .from("friendships")
         .update({ [column]: checked })
-        .eq("id", friend.id);
+        .eq("id", friend.id)
+        .select();
 
-    if (error) {
-        console.error(error);
-        showMessage("ホーム表示設定の保存に失敗しました。");
+    if (error || !data || data.length === 0) {
+        console.error("保存エラー:", error);
+        alert("ホーム表示設定を保存できませんでした。");
         await loadFriendships();
         return;
     }
 
-    await loadFriendships();
+    friend[column] = checked;
 }
 function escapeHTML(text) {
     return String(text).replace(/[&<>"']/g, char => ({

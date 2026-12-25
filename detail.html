@@ -454,8 +454,8 @@ function saveDetailHistory() {
         viewedAt: new Date().toISOString()
     });
 
-    // 最大20作品まで保存
-    history = history.slice(0, 20);
+ // 最新10作品まで保存
+history = history.slice(0, 10);
 
     localStorage.setItem(
         DETAIL_HISTORY_KEY,

@@ -486,7 +486,7 @@ h2 {
 <h2>最後に見たアニメ</h2>
 <div id="latestAnime" class="card-container"></div>
 
-<section class="common-section">
+<section class="common-section" id="commonSection">
     <h2>🤝 共通作品</h2>
     <p id="commonCount" class="common-count">共通作品を読み込み中...</p>
     <div id="commonAnime" class="card-container"></div>
@@ -665,116 +665,134 @@ async function loadProfile() {
         return;
     }
 
-    // 承認済みの友達か確認
-    const { data: friendship, error: friendshipError } =
-        await supabaseClient
-        .from("friendships")
-        .select("*")
-        .eq("status", "accepted")
-        .or(
-            `and(requester_id.eq.${user.id},addressee_id.eq.${friendId}),and(requester_id.eq.${friendId},addressee_id.eq.${user.id})`
-        )
-        .maybeSingle();
+  // 承認済みの友達か確認
+const { data: friendship } = await supabaseClient
+    .from("friendships")
+    .select("id")
+    .eq("status", "accepted")
+    .or(
+        `and(requester_id.eq.${user.id},addressee_id.eq.${friendId}),and(requester_id.eq.${friendId},addressee_id.eq.${user.id})`
+    )
+    .maybeSingle();
 
-    if (friendshipError || !friendship) {
-        document.getElementById("friendName").textContent =
-            "友達情報を確認できません";
-        return;
-    }
+const isFriend = !!friendship;
 
-    // プロフィール取得
-    const { data: profile, error: profileError } =
-        await supabaseClient
-        .from("profiles")
-        .select("username, bio, avatar_url")
-        .eq("id", friendId)
-        .maybeSingle();
+document.getElementById("commonSection").style.display =
+    isFriend ? "block" : "none";
 
-    if (profileError || !profile) {
-        document.getElementById("friendName").textContent =
-            "プロフィールを取得できません";
-        return;
-    }
+  // プロフィール取得
+const { data: profiles, error: profileError } =
+    await supabaseClient.rpc("get_public_profiles", {
+        user_ids: [friendId]
+    });
 
+const profile = profiles?.[0];
+
+if (profileError || !profile) {
     document.getElementById("friendName").textContent =
-        profile.username || "ユーザー";
+        "プロフィールを取得できません";
+    return;
+}
 
-    document.getElementById("friendBio").textContent =
-        profile.bio || "まだ自己紹介がありません。";
+document.getElementById("friendName").textContent =
+    profile.username || "ユーザー";
 
-    if (profile.avatar_url) {
-        const avatar = document.getElementById("friendAvatar");
-        avatar.src = profile.avatar_url;
-        avatar.style.display = "block";
-    }
+document.getElementById("friendBio").textContent =
+    isFriend ? (profile.bio || "まだ自己紹介がありません。") : " ";
 
-    // 友達の視聴記録取得
-    const { data: records, error: recordError } =
-        await supabaseClient
-        .from("anime_records")
-        .select("*")
-        .eq("user_id", friendId)
-        .order("updated_at", { ascending: false });
+if (profile.avatar_url) {
+    const avatar = document.getElementById("friendAvatar");
+    avatar.src = profile.avatar_url;
+    avatar.style.display = "block";
+}
+// 相手の公開設定を取得
+const { data: visibilityData, error: visibilityError } =
+    await supabaseClient.rpc("get_profile_visibility", {
+        target_user_id: friendId
+    });
 
-    if (recordError) {
-        console.error(recordError);
-        document.getElementById("completedCount").textContent = "取得失敗";
-        return;
-    }
+if (visibilityError) {
+    console.error(visibilityError);
+    return;
+}
 
-    const animeRecords = records || [];
+const visibility = visibilityData?.[0] || {
+    hall_public: true,
+    four_public: true,
+    seven_public: true,
+    completed_public: true,
+    interested_public: false,
+    planned_public: false,
+    dropped_public: false
+};
+// 公開設定に応じた視聴記録だけ取得
+const { data: records, error: recordsError } =
+    await supabaseClient.rpc("get_public_records", {
+        target_user_id: friendId
+    });
+    console.log("視聴記録:", records, recordsError);
 
-    // 友達の履修済み作品数
-    const friendCompleted = animeRecords.filter(item =>
-        item.status === "履修済み"
-    );
+if (recordsError) {
+    console.error(recordsError);
+    document.getElementById("completedCount").textContent = "取得失敗";
+    return;
+}
 
-    document.getElementById("completedCount").textContent =
-        friendCompleted.length + "作品";
+let animeRecords = records || [];
+// 視聴状況を公開設定に応じて表示
+showAnime(
+    "latestAnime",
+    animeRecords.slice(0, 1)
+);
 
-    // 最後に見たアニメ
-    showAnime("latestAnime", animeRecords.slice(0, 1));
+showAnime(
+    "completedAnime",
+    visibility.completed_public
+        ? animeRecords.filter(item => item.status === "履修済み")
+        : []
+);
 
-    // 視聴状況ごとに表示
-    showAnime(
-        "interestedAnime",
-        animeRecords.filter(item =>
-            item.status === "気になるリスト"
-        )
-    );
+showAnime(
+    "interestedAnime",
+    visibility.interested_public
+        ? animeRecords.filter(item => item.status === "気になるリスト")
+        : []
+);
 
-    showAnime("completedAnime", friendCompleted);
+showAnime(
+    "plannedAnime",
+    visibility.planned_public
+        ? animeRecords.filter(item => item.status === "履修予定")
+        : []
+);
 
-    showAnime(
-        "plannedAnime",
-        animeRecords.filter(item =>
-            item.status === "履修予定"
-        )
-    );
+showAnime(
+    "droppedAnime",
+    visibility.dropped_public
+        ? animeRecords.filter(item => item.status === "途中切り")
+        : []
+);
+// 履修済み作品
+const friendCompleted = animeRecords.filter(item =>
+    item.status === "履修済み"
+);
+document.getElementById("completedCount").textContent =
+    friendCompleted.length + "作品";
 
-    showAnime(
-        "droppedAnime",
-        animeRecords.filter(item =>
-            item.status === "途中切り"
-        )
-    );
-
-    // 自分の履修済み作品を取得
+// 共通作品は友達だけに表示
+if (isFriend) {
     const { data: myRecords, error: myRecordError } =
         await supabaseClient
-        .from("anime_records")
-        .select("anime_id")
-        .eq("user_id", user.id)
-        .eq("status", "履修済み");
+            .from("anime_records")
+            .select("anime_id")
+            .eq("user_id", user.id)
+            .eq("status", "履修済み");
 
     if (myRecordError) {
         console.error(myRecordError);
-        document.getElementById("commonCount").textContent =
-            "共通作品を取得できませんでした。";
         return;
     }
 
-    // 友達との共通作品を比較
     const myAnimeIds = new Set(
         (myRecords || []).map(item => Number(item.anime_id))
     );
@@ -787,42 +805,44 @@ async function loadProfile() {
         `共通作品は ${commonAnime.length} 作品です。`;
 
     showAnime("commonAnime", commonAnime);
-
-    // お気に入り作品取得
-    const { data: favorites, error: favoriteError } =
-        await supabaseClient
-        .from("favorite_tiers")
-        .select("*")
-        .eq("user_id", friendId);
-
-    if (favoriteError) {
-        console.error(favoriteError);
-        return;
-    }
-
-    const favoriteRecords = favorites || [];
-
-    showAnime(
-        "hall",
-        favoriteRecords.filter(item =>
-            item.tier === "hall"
-        )
-    );
-
-    showAnime(
-        "four",
-        favoriteRecords.filter(item =>
-            item.tier === "four"
-        )
-    );
-
-    showAnime(
-        "seven",
-        favoriteRecords.filter(item =>
-            item.tier === "seven"
-        )
-    );
 }
+
+// お気に入り作品取得
+const { data: favorites, error: favoriteError } =
+    await supabaseClient.rpc("get_public_favorites", {
+        target_user_id: friendId
+    });
+
+if (favoriteError) {
+    console.error(favoriteError);
+    return;
+}
+
+const favoriteRecords = favorites || [];
+
+showAnime(
+    "hall",
+    visibility.hall_public
+        ? favoriteRecords.filter(item => item.tier === "hall")
+        : []
+);
+
+showAnime(
+    "four",
+    visibility.four_public
+        ? favoriteRecords.filter(item => item.tier === "four")
+        : []
+);
+
+showAnime(
+    "seven",
+    visibility.seven_public
+        ? favoriteRecords.filter(item => item.tier === "seven")
+        : []
+);
+
+} // ← loadProfile() を閉じる
+
 
 
 // 友達の公開Tier表を読み込む

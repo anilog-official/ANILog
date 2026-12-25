@@ -661,6 +661,29 @@ input {
 
 <button onclick="saveBio()">自己紹介を保存</button>
 
+<!-- 公開設定 -->
+<div style="margin-top:30px; max-width:500px;">
+    <button onclick="toggleVisibilitySettings()" style="width:100%;">
+        ⚙️ 公開設定
+    </button>
+
+    <div id="visibilitySettings"
+         style="display:none; margin-top:15px; padding:20px;
+         background:#1b1b24; border:1px solid #353541;
+         border-radius:12px;">
+
+        <h3>公開・非公開設定</h3>
+        <p style="color:#aaa;">公開したい項目を選択してください。</p>
+
+        <div id="visibilityOptions"></div>
+
+        <button onclick="saveVisibilitySettings()"
+                style="width:100%; margin-top:20px;">
+            設定を保存
+        </button>
+    </div>
+</div>
+
 <div style="margin-top:25px;">
     <h3>プロフィール画像</h3>
 
@@ -718,7 +741,20 @@ input {
     <div class="record-cards" id="profileInterested"></div>
 
 </div>
+<div class="record-group">
+    <h3>🏆 履修済み</h3>
+    <div class="record-cards" id="profileCompleted"></div>
+</div>
 
+<div class="record-group">
+    <h3>📅 履修予定</h3>
+    <div class="record-cards" id="profilePlanned"></div>
+</div>
+
+<div class="record-group">
+    <h3>⏸ 途中切り</h3>
+    <div class="record-cards" id="profileDropped"></div>
+</div>
 </section>
 
 <button class="menu" onclick="location.href='feedback.html'"
@@ -1474,7 +1510,101 @@ async function logout() {
 
     location.href = "login.html";
 }
+// 公開設定の項目
+const visibilityFields = [
+    ["hall_public", "殿堂入り"],
+    ["four_public", "四皇"],
+    ["seven_public", "王下七武海"],
+    ["completed_public", "履修済み"],
+    ["interested_public", "気になるリスト"],
+    ["planned_public", "履修予定"],
+    ["dropped_public", "途中切り"]
+];
 
+// 設定画面の開閉
+function toggleVisibilitySettings() {
+    const box = document.getElementById("visibilitySettings");
+
+    box.style.display =
+        box.style.display === "none" ? "block" : "none";
+}
+
+// 公開設定を読み込む
+async function loadVisibilitySettings() {
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    const { data, error } = await supabaseClient
+        .from("profile_visibility")
+        .select("*")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    const settings = data || {
+        hall_public: true,
+        four_public: true,
+        seven_public: true,
+        completed_public: true,
+        interested_public: false,
+        planned_public: false,
+        dropped_public: false
+    };
+
+    document.getElementById("visibilityOptions").innerHTML =
+        visibilityFields.map(([key, label]) => `
+            <label style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                padding:12px 0;
+                border-bottom:1px solid #353541;
+                gap:10px;
+            ">
+                <span>${label}</span>
+                <input
+                    type="checkbox"
+                    id="${key}"
+                    ${settings[key] ? "checked" : ""}
+                    style="width:22px;height:22px;"
+                >
+            </label>
+        `).join("");
+}
+
+// 公開設定を保存
+async function saveVisibilitySettings() {
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    const settings = { user_id: user.id };
+
+    visibilityFields.forEach(([key]) => {
+        settings[key] =
+            document.getElementById(key).checked;
+    });
+
+    const { error } = await supabaseClient
+        .from("profile_visibility")
+        .upsert(settings);
+
+    if (error) {
+        alert("保存に失敗しました：" + error.message);
+        return;
+    }
+
+    alert("公開設定を保存しました。");
+}
+
+loadVisibilitySettings();
 </script>
 
 </body>

@@ -1281,7 +1281,6 @@ async function loadProfileRecords() {
         return;
     }
 
-    // 履修済み作品数を集計
     const completedCount = data.filter(
         anime => anime.status === "履修済み"
     ).length;
@@ -1290,33 +1289,24 @@ async function loadProfileRecords() {
         completedCount + "作品";
 
     const groups = [
-        {
-            status: "気になるリスト",
-            id: "profileInterested"
-        },
-        {
-            status: "履修済み",
-            id: "profileCompleted"
-        },
-        {
-            status: "履修予定",
-            id: "profilePlanned"
-        },
-        {
-            status: "途中切り",
-            id: "profileDropped"
-        }
+        { status: "気になるリスト", id: "profileInterested" },
+        { status: "履修済み", id: "profileCompleted" },
+        { status: "履修予定", id: "profilePlanned" },
+        { status: "途中切り", id: "profileDropped" }
     ];
 
     groups.forEach(group => {
 
-      const container = document.getElementById(group.id);
-container.innerHTML = "";
+        const container = document.getElementById(group.id);
 
-// 前回作成した「もっと見る」ボタンを削除
-container.parentElement
-    .querySelectorAll(".more-button")
-    .forEach(button => button.remove());
+        // 古いカードとボタンを削除
+        container.innerHTML = "";
+
+        const oldButton = container.parentElement.querySelector(
+            ":scope > .more-button"
+        );
+
+        if (oldButton) oldButton.remove();
 
         const records = data.filter(
             anime => anime.status === group.status
@@ -1328,54 +1318,55 @@ container.parentElement
             return;
         }
 
-   const displayLimit = 10;
+        records.forEach((anime, index) => {
 
-records.forEach((anime, index) => {
+            const card = document.createElement("div");
+            card.className = "record-card";
 
-    const card = document.createElement("div");
-    card.className = "record-card";
+            if (index >= 10) {
+                card.style.display = "none";
+                card.classList.add("hidden-record");
+            }
 
-    if (index >= displayLimit) {
-        card.style.display = "none";
-        card.classList.add("hidden-record");
-    }
+            const img = document.createElement("img");
+            img.src = anime.image;
+            img.alt = anime.title;
 
-    const img = document.createElement("img");
-    img.src = anime.image;
-    img.alt = anime.title;
+            const title = document.createElement("p");
+            title.textContent = anime.title;
 
-    const title = document.createElement("p");
-    title.textContent = anime.title;
+            card.append(img, title);
 
-    card.append(img, title);
+            card.onclick = () => {
+                location.href = "detail.html?id=" + anime.anime_id;
+            };
 
-    card.onclick = () => {
-        location.href = "detail.html?id=" + anime.anime_id;
-    };
-
-    container.appendChild(card);
-});
-
-if (records.length > 10) {
-    const button = document.createElement("button");
-    button.className = "more-button";
-    button.textContent = "もっと見る";
-
-    button.onclick = () => {
-        const hiddenCards = container.querySelectorAll(".hidden-record");
-
-        Array.from(hiddenCards).slice(0, 10).forEach(card => {
-            card.style.display = "";
-            card.classList.remove("hidden-record");
+            container.appendChild(card);
         });
 
-        if (!container.querySelector(".hidden-record")) {
-            button.remove();
-        }
-    };
+        if (records.length > 10) {
 
-    container.after(button);
-}
+            const button = document.createElement("button");
+            button.className = "more-button";
+            button.textContent = "もっと見る";
+
+            button.onclick = () => {
+
+                const hiddenCards =
+                    container.querySelectorAll(".hidden-record");
+
+                Array.from(hiddenCards).slice(0, 10).forEach(card => {
+                    card.style.display = "";
+                    card.classList.remove("hidden-record");
+                });
+
+                if (!container.querySelector(".hidden-record")) {
+                    button.remove();
+                }
+            };
+
+            container.after(button);
+        }
     });
 }
 

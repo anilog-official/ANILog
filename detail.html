@@ -628,19 +628,28 @@ async function translateToJapanese(text) {
     if (saved) return saved;
 
     try {
-        const url =
-            "https://api.mymemory.translated.net/get?q=" +
-            encodeURIComponent(text) +
-            "&langpair=en|ja";
+      const url =
+    "https://api.mymemory.translated.net/get?q=" +
+    encodeURIComponent(text.substring(0, 450)) +
+    "&langpair=en%7Cja";
 
         const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("通信エラー：" + response.status);
+        }
+
         const data = await response.json();
 
         if (data.responseStatus !== 200) {
-            throw new Error("翻訳に失敗しました");
+            throw new Error(data.responseDetails || "翻訳に失敗しました");
         }
 
         const translated = data.responseData.translatedText;
+
+        if (!translated) {
+            throw new Error("翻訳結果が空です");
+        }
 
         localStorage.setItem(cacheKey, translated);
 
@@ -648,7 +657,8 @@ async function translateToJapanese(text) {
 
     } catch (error) {
         console.error("翻訳エラー:", error);
-        return text;
+
+        return "あらすじの翻訳に失敗しました。時間をおいて再度お試しください。";
     }
 }
 
